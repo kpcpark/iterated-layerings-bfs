@@ -1,0 +1,1036 @@
+\documentclass[11pt]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{array}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage[protrusion=true,expansion=false]{microtype}
+\emergencystretch=2.2em
+\usepackage{hyperref}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue,
+  citecolor=blue,
+  urlcolor=blue,
+  pdftitle={Exact Separations, Odd-Minor Maxima, and Edge-Density Thresholds for Iterated Layerings and Iterated BFS},
+  pdfauthor={Yoon-Jong Lee}
+}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem{example}[theorem]{Example}
+
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\lay}{\operatorname{lay}}
+\newcommand{\lays}{\operatorname{lay}^*}
+\newcommand{\bfs}{\operatorname{bfs}}
+\newcommand{\bfss}{\operatorname{bfs}^*}
+\newcommand{\tw}{\operatorname{tw}}
+\newcommand{\pw}{\operatorname{pw}}
+\newcommand{\itw}{\operatorname{itw}}
+\newcommand{\ipw}{\operatorname{ipw}}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\ecc}{\operatorname{ecc}}
+\newcommand{\had}{\operatorname{had}}
+\newcommand{\hadod}{\operatorname{had}_{\mathrm{od}}}
+\newcommand{\hadrd}{\operatorname{had}_{\mathrm{rd}}}
+\newcommand{\orient}{\operatorname{orient}}
+\newcommand{\dotp}{\operatorname{dot}}
+
+\title{Exact Separations, Odd-Minor Maxima, and Edge-Density Thresholds for\\
+Iterated Layerings and Iterated BFS}
+
+\author{
+  Yoon-Jong Lee\thanks{Email: \texttt{kpclee22@gmail.com}. Standalone Lean~4.36.0 + Mathlib4 formalization, proof-free specification \texttt{IteratedLayerings/\allowbreak IteratedLayeringStatement.lean}, \texttt{REVIEW\_GUIDE.md}, and pure-stdlib Python verification suite at \url{https://github.com/kpcpark/iterated-layerings-bfs}; Zenodo Version DOI \url{https://doi.org/10.5281/zenodo.24901387} (Concept DOI \url{https://doi.org/10.5281/zenodo.24901386}).} \\
+  \small Independent Researcher
+}
+
+\date{December 7, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Building directly on the framework of Illingworth, Karol, Liu, Micek, Mohar, Norin, Steiner, and Wood~\cite{IKLMMNSW26} (\emph{Iterated Treewidth}, \texttt{arXiv:2612.04784v1}), we resolve all six open ``\texttt{?}'' entries in their two main summary exhibits (Figure~5 and Table~2), settle the explicit open density question after Lemma~3.16 in Section~3.5, and sharpen six further extremal rows of Table~2 (five to exact maxima, plus a tighter upper bound for pathwidth):
+\begin{enumerate}[leftmargin=1.8em,itemsep=2pt]
+  \item \textbf{Simultaneous separation of $\lay_\ell$ and $\bfs_\ell$ and sharp thresholds (Theorem~\ref{thm:main1}):} Using a unified hub-block lower-bound engine $J \bowtie_D H$ (Theorem~\ref{thm:hub}), we construct for every $\ell \ge 2$, $k \ge 1$, and $g \ge 2$ a connected, $2$-degenerate, triangle-free, $3$-chromatic graph $G(\max(k,2), \ell, g)$ of girth at least $2g + 1$ with $\lays_\ell \le \ell + 1$ and $\lay_\ell \le \ell + 2$ (for $\ell = 2$: $\lays_2 \le 3$ and $\lay_2 \le 4$), yet $\bfss_r \ge k$ and $\bfs_r \ge k + 1$ simultaneously for \emph{every} $r \ge 1$. This resolves both open arrows $\lays_2 \to \bfss_2$ and $\lay_2 \to \bfs_2$ of~\cite[Figure~5]{IKLMMNSW26} negatively and extends the separation to all $\ell \ge 2$. We also establish sharp separation thresholds for $\lays_1$, $\lay_1$, $\lays_2$ (including triangle-free graphs and blowups $P_3[K_k]$), and $\lay_2$.
+  \item \textbf{Chromatic number row (Theorem~\ref{thm:main2}):} Contrasting with $\chi \le 2 \implies (\bfss_1, \bfs_1) \le (1, 2)$ (\cite[Lemma~3.11]{IKLMMNSW26}), both $\bfss_1$ and $\bfs_1$ are unbounded on graphs of every fixed chromatic number $c \ge 3$, resolving both ``\texttt{?}'' entries in the $\chi$ row of~\cite[Table~2]{IKLMMNSW26}.
+  \item \textbf{Odd-minor, minor, treewidth, and planar maxima (Theorem~\ref{thm:main3}):} Combining three upper-bound ingredients explicitly credited to Kawarabayashi, Wood, and Yip~\cite{KWY26} (\texttt{arXiv:2611.11205v2}, Section~5 $\hadrd(G)$, Proposition~22, and footnotes~3--5) with new matching constructions, we prove that every graph with no red-dominating $K_t$-model ($t \ge 2$) satisfies $\bfss_1 \le t - 2$ and $\lay_1 \le \bfs_1 \le t - 1$. Matching lower bounds yield exact maxima for odd-$K_t$-minor-free graphs ($\bfss_1 = t - 2$ for $t \ge 3$, $\bfs_1 = \lay_1 = t - 1$ for $t \ge 2$, resolving both ``\texttt{?}'' entries and upgrading $\lay_1$ from $O(t)$), $K_t$-minor-free graphs ($\bfss_1 = t - 2$ for $t \ge 2$), and treewidth-$k$ graphs ($\bfss_1 = k$ for $k \ge 0$), lowering pathwidth-$k$ to $\bfss_1 \le k$ (tight for $k \le 2$). For $K_5$-minor-free graphs (and hence planar graphs via Wagner's theorem), $\bfss_1 \le 3$ is matched by two explicit $\Z \times \Z$ straight-line planar witnesses: $T_3$ ($27$ vertices, $60$ edges, $\tw \le 3$) and the octahedral Kleetope ($14$ vertices, $36$ edges).
+  \item \textbf{Exact edge-density supremum for $\lay_2$ (Theorem~\ref{thm:main4}):} Answering the open question after~\cite[Lemma~3.16]{IKLMMNSW26}, every nonempty graph with $\lay_2(G) \le k$ ($k \ge 2$) satisfies $|E(G)| < 2^{k-2}|V(G)|$ (and $|E(G)| = 0$ for $k \le 1$), and recursive halving layerings of $K_{2^{k-2}, N}$ show that $\sup |E(G)|/|V(G)| = 2^{k-2}$ over both $\{\lay_2 \le k\}$ and $\{\lay_2 = k\}$. Thus exponential dependence on $\lay_2(G)$ is necessary. Companion tightenings of~\cite[Lemma~3.17]{IKLMMNSW26} give $2|E| < 2^k \omega |V|$ in general, $|E| < 2^{k-1}|V|$ for triangle-free graphs ($k \ge 1$), exact $\lays_2(K_{2^m, N}) = m + 1$ ($m \ge 1, N \ge 2^m$, sharpening~\cite[Lemma~6.3]{IKLMMNSW26}), and exact $\bfss_2(K_{a,b}) = \min(a,b)$ for $\max(a,b) \ge 2$.
+  \item \textbf{Exact $n$-vertex maximum of $\bfss_1$ and non-heredity (Theorem~\ref{thm:main5} \& Proposition~\ref{prop:nonhered}):} We determine $\max_{|V(G)|=n} \bfss_1(G) = \lfloor(n-1)/2\rfloor$ for all $n \ge 1$ (upgrading $\Omega(\log n)$ in~\cite[Table~2]{IKLMMNSW26}), realized by split-cocktail graphs $K_{2^{(b)}, 1^{(a)}}$, and record three explicit families demonstrating unbounded single-vertex drops for $\bfss_1$, $\bfss_2$, and $\bfs_1$.
+\end{enumerate}
+Every proof step (aside from four explicitly delimited classical prose observations) is formally verified in \textbf{Lean~4.36.0 + Mathlib4} ($10{,}866$ acyclic lines across $9$ strictly acyclic modules plus a $17$-line thin barrel, zero \texttt{sorry}, zero custom axioms, zero \texttt{native\_decide}), paired with the proof-free $522$-line specification \texttt{IteratedLayerings/\allowbreak IteratedLayeringStatement.lean} (mapped one-to-one to~\cite{IKLMMNSW26} in \texttt{REVIEW\_GUIDE.md}), a dual-tier fail-closed \texttt{Lean.collectAxioms} and compiler-override audit, sequential \texttt{lake env leanchecker} replay, and a pure Python~3.10+ standard-library exact verification suite (\texttt{10/10} checks, \texttt{max\_abs\_\allowbreak error = 0}).
+\end{abstract}
+
+% =====================================================================
+\section{Introduction, Definitions, and Summary of Results}\label{sec:intro}
+% =====================================================================
+
+In a recent paper, Illingworth, Karol, Liu, Micek, Mohar, Norin, Steiner, and Wood~\cite{IKLMMNSW26} introduced a systematic family of iterated graph parameters generalizing treewidth and pathwidth~\cite{Diestel17}, layered treewidth~\cite{Shahrokhi13,DMW17} (and its separation from row treewidth~\cite{Bose22}), and iterated breadth-first search~\cite{KPR93,Baker94}. Central to their hierarchy are four recursive layering parameters parameterized by an integer window width $\ell \ge 1$: the \emph{iterated $\ell$-layering numbers} $\lay_\ell(G)$ and $\lays_\ell(G)$, and their breadth-first-search restrictions $\bfs_\ell(G)$ and $\bfss_\ell(G)$.
+
+All theorem, lemma, observation, table, and figure references to~\cite{IKLMMNSW26} follow the authoritative rendered PDF numbering of \texttt{arXiv:2612.04784v1}. Throughout, every graph $G = (V, E)$ is finite, simple, and undirected.
+
+\subsection{Rendered Notation and Exact Definitions}
+
+\begin{definition}[Layerings, windows, and BFS layerings~{\cite[\S1.2]{IKLMMNSW26}}]\label{def:layering}
+Let $G = (V, E)$ be a finite simple graph and $S \subseteq V$.
+\begin{itemize}[leftmargin=1.8em,itemsep=1pt]
+  \item A function $\lambda : V \to \N$ is a \emph{layering} of $G[S]$ if $|\lambda(u) - \lambda(v)| \le 1$ for every edge $uv \in E(G[S])$.
+  \item For $\ell \ge 1$ and $i \in \N$, the \emph{$i$-th $\ell$-layer window} of $\lambda$ on $S$ is
+  \[
+    W_i(S, \lambda, \ell) \coloneqq \{\, v \in S : i \le \lambda(v) < i + \ell \,\}.
+  \]
+  We say that $\lambda$ is \emph{proper} (with respect to $\ell$) on $S$ if $|W_i(S, \lambda, \ell)| < |S|$ for every $i \in \N$.
+  \item For $r \in S$ in a connected induced subgraph $G[S]$, the \emph{BFS layering rooted at $r$} is given by $\lambda_r(v) = \dist_{G[S]}(r, v)$ for $v \in S$ (extended by $0$ outside $S$).
+\end{itemize}
+\end{definition}
+
+\begin{definition}[Iterated layering and iterated BFS parameters~{\cite[\S1.2]{IKLMMNSW26}}]\label{def:params}
+Fix an integer $\ell \ge 1$. For a finite simple graph $G = (V, E)$ and $S \subseteq V$, define $\lay_\ell(G[S])$, $\lays_\ell(G[S])$, $\bfs_\ell(G[S])$, and $\bfss_\ell(G[S])$ recursively on $|S|$ as follows, where $f \in \{\lay_\ell, \lays_\ell, \bfs_\ell, \bfss_\ell\}$:
+\begin{enumerate}[leftmargin=1.8em,itemsep=1pt]
+  \item \emph{Empty graph:} $f(G[\emptyset]) = 0$.
+  \item \emph{Nonempty clique:} If $S \neq \emptyset$ induces a clique in $G$, then
+  \[
+    \lays_\ell(G[S]) = \bfss_\ell(G[S]) = 0, \qquad
+    \lay_\ell(G[S]) = \bfs_\ell(G[S]) = |S|.
+  \]
+  \item \emph{Disconnected subgraph:} If $S \neq \emptyset$ and $G[S]$ is disconnected, then $f(G[S]) = \max_C f(G[C])$, ranging over the vertex sets $C$ of connected components of $G[S]$.
+  \item \emph{Connected non-complete subgraph:} If $G[S]$ is connected and not a clique, then
+  \[
+    f(G[S]) = 1 + \min\Bigl(\, \min_{r \in S} f(G[S \setminus \{r\}]),\; \min_{\lambda} \max_{i \ge 0} f\bigl(G[W_i(S, \lambda, \ell)]\bigr) \,\Bigr),
+  \]
+  where $\lambda$ ranges over all proper layerings of $G[S]$ when $f \in \{\lay_\ell, \lays_\ell\}$, and over all proper BFS layerings $\lambda_r$ ($r \in S$) of $G[S]$ when $f \in \{\bfs_\ell, \bfss_\ell\}$. (If no proper BFS layering exists---for example, when $r$ has eccentricity strictly less than $\ell$ for every $r \in S$---the second inner minimum is $+\infty$ and the outer minimum is achieved by vertex deletion.)
+\end{enumerate}
+For the full graph, write $f(G) \coloneqq f(G[V])$.
+\end{definition}
+
+\begin{remark}[Window indexing and fixed-$\ell$ full windows]\label{rem:window}
+Definition~\ref{def:params} indexes windows over \emph{all} $i \ge 0$ (so layers $V_j$ with $j > \ecc_{G[S]}(r)$ are empty), matching~\cite[\S1.2]{IKLMMNSW26} verbatim. Because $\bfs_\ell$ and $\bfss_\ell$ are not hereditary (Proposition~\ref{prop:nonhered}), indexing over all $i \ge 0$ differs on general graphs from restricting to ``full'' windows $0 \le i \le \ecc_{G[S]}(r) - \ell + 1$ (even though our exhaustive Python check finds zero discrepancies across all $1{,}024$ labeled $5$-vertex graphs; non-heredity implies that a trailing single-layer window $V_m$ can have strictly larger $\bfss_\ell$ than a containing induced subgraph, as illustrated by the $7$-vertex pair $\bfss_2(P_3[K_2] + v) = 1 < 2 = \bfss_2(P_3[K_2])$ of Proposition~\ref{prop:nonhered}(b)). Nevertheless, for any fixed $\ell \ge 2$, attaching a private pendant path of length $D + \ell - 1$ at each apex $a_i$ in our separation family $G(k, \ell, g)$ forces $\ecc_{C_X}(r) \ge d + D + \ell - 1$, turning $i = d + D$ into a nonempty full $w$-layer window for all $1 \le w \le \ell$ while preserving $2$-degeneracy, $\chi = 3$, girth $\ge 2g + 1$, odd-$K_t$-minor-freeness, and acyclic $\ell$-layer windows. The blowup $P_3[K_k]$ and complete bipartite graph $K_{a,b}$ already attain their lower bounds using the full window $i = 1$.
+\end{remark}
+
+\begin{remark}[Lean~4 formalization encoding of Definition~\ref{def:params}]\label{rem:paramle}
+In the proof-free specification \texttt{IteratedLayering\allowbreak Statement.lean}, the upper-bound relation $f(G[S]) \le k$ is defined without well-founded recursion as the impredicative (Knaster--Tarski) least fixed point \texttt{ParamLe} of the five closure rules (\texttt{empty}, \texttt{clique}, \texttt{disconn}, \texttt{del}, \texttt{lay}) in \texttt{ParamStep}. Exact equality $f(G) = k$ is written anti-vacuously as $(f(G) \le k) \land (k = 0 \lor \neg(f(G) \le k - 1))$. In \texttt{IteratedLayering\allowbreak Defs.lean}, \texttt{ParamLe} is proved equivalent to the inductive predicate \texttt{ParamLeInd} and to $\texttt{paramVal}(G, S) \le k$, where \texttt{paramVal} extracts the least $k \le |S|$ via \texttt{Nat.find} (\texttt{paramLe\_iff\_paramVal\_le}) and satisfies the exact defining equations of Definition~\ref{def:params}.
+\end{remark}
+
+\begin{definition}[Clique models, odd clique models, and red-dominating models~{\cite[\S5]{KWY26}}]\label{def:models}
+Let $G = (V, E)$ be a graph and $t \in \N$.
+\begin{itemize}[leftmargin=1.8em,itemsep=1pt]
+  \item A \emph{$K_t$-model} in $G$ is a family of $t$ pairwise vertex-disjoint nonempty tree subgraphs $T_1, \dots, T_t \subseteq G$ such that for every distinct $\alpha, \beta \in \{1, \dots, t\}$ there is an edge of $G$ between $V(T_\alpha)$ and $V(T_\beta)$. (Equivalently, $K_t$ is a minor of $G$.)
+  \item An \emph{ordered dominating $K_t$-model} adds that for all $\alpha < \beta$ and every $v \in V(T_\beta)$, some $u \in V(T_\alpha)$ is adjacent to $v$ in $G$.
+  \item An \emph{odd $K_t$-model} (equivalently, an odd $K_t$-minor) is a $K_t$-model $(T_\alpha)$ equipped with a $2$-coloring $\sigma : V(G) \to \{\mathrm{red}, \mathrm{blue}\}$ that is bichromatic on every \emph{tree edge} $uv \in E(T_\alpha)$ (non-tree chords inside $V(T_\alpha)$ may be monochromatic) and such that every distinct pair $\alpha \neq \beta$ admits a monochromatic linking edge $uv \in E(G)$ with $u \in V(T_\alpha)$, $v \in V(T_\beta)$, and $\sigma(u) = \sigma(v)$.
+  \item An \emph{ordered odd dominating $K_t$-model} combines the odd $K_t$-model and ordered domination conditions.
+  \item A \emph{red-dominating $K_t$-model} ($\hadrd(G) \ge t$, introduced in~\cite[\S5]{KWY26}) is a family of pairwise vertex-disjoint nonempty tree subgraphs $T_1, \dots, T_t \subseteq G$ with a coloring $\sigma : V(G) \to \{\mathrm{red}, \mathrm{blue}\}$ bichromatic on every tree edge $E(T_\alpha)$, such that every $T_\alpha$ contains at least one red vertex and, for all $\alpha < \beta$ and every $v \in V(T_\beta)$, some \emph{red} vertex $u \in V(T_\alpha)$ is adjacent to $v$ in $G$.
+\end{itemize}
+Clearly every red-dominating $K_t$-model is an ordered odd dominating $K_t$-model (for $\alpha < \beta$, pick a red vertex $v \in V(T_\beta)$ and a red neighbor $u \in V(T_\alpha)$), which in turn implies both an odd $K_t$-model and an ordered dominating $K_t$-model, each implying a $K_t$-model.
+\end{definition}
+
+\begin{definition}[Exact integer straight-line planarity]\label{def:planar}
+For $a, b, c \in \Z^2$, define $\orient(a,b,c) \coloneqq (b_1 - a_1)(c_2 - a_2) - (b_2 - a_2)(c_1 - a_1)$ and $\dotp(a,b,c) \coloneqq (b_1 - a_1)(c_1 - a_1) + (b_2 - a_2)(c_2 - a_2)$. A point $p \in \Z^2$ lies on the closed segment $[a, b]$ if $\orient(a,b,p) = 0$, $\min(a_1,b_1) \le p_1 \le \max(a_1,b_1)$, and $\min(a_2,b_2) \le p_2 \le \max(a_2,b_2)$. Two segments $[a,b]$ and $[c,d]$ intersect if either $\orient(a,b,c)\orient(a,b,d) < 0$ and $\orient(c,d,a)\orient(c,d,b) < 0$, or one of the four endpoints lies on the opposite closed segment. A graph $G = (V, E)$ is \emph{straight-line planar on $\Z^2$} if there is an injective embedding $\mathrm{pos} : V \to \Z^2$ such that:
+\begin{enumerate}[leftmargin=1.8em,itemsep=1pt]
+  \item no vertex $w \notin \{u,v\}$ lies on $[\mathrm{pos}(u), \mathrm{pos}(v)]$ for any $uv \in E$;
+  \item for adjacent edges $wa, wb \in E$ ($a \neq b$), either $\orient(\mathrm{pos}(w), \mathrm{pos}(a), \mathrm{pos}(b)) \neq 0$ or $\dotp(\mathrm{pos}(w), \mathrm{pos}(a), \mathrm{pos}(b)) < 0$;
+  \item for vertex-disjoint edges $uv, xy \in E$, $[\mathrm{pos}(u), \mathrm{pos}(v)]$ and $[\mathrm{pos}(x), \mathrm{pos}(y)]$ do not intersect.
+\end{enumerate}
+\end{definition}
+
+We recall standard graph invariants used below: a graph $G$ is \emph{$d$-degenerate} if it admits a vertex ordering $v_1, \dots, v_n$ in which each $v_i$ has at most $d$ neighbors among $\{v_{i+1}, \dots, v_n\}$; $G$ has \emph{girth at least $m$} if every cycle has length at least $m$; $G$ has \emph{treewidth at most $k$} ($\tw(G) \le k$) if there is a nonempty finite tree $T$ and bags $(B_x)_{x \in V(T)}$ with $B_x \subseteq V(G)$, $|B_x| \le k + 1$, covering every vertex and edge of $G$, such that $\{x \in V(T) : v \in B_x\}$ induces a nonempty connected subtree of $T$ for every $v \in V(G)$.
+
+\subsection{Overview Table of Resolved Open Items}
+
+Table~\ref{tab:overview} summarizes our resolutions against~\cite{IKLMMNSW26}. Every ``\texttt{?}'' entry in Figure~5 and Table~2 of~\cite{IKLMMNSW26}, together with the open question after Lemma~3.16 in Section~3.5, is settled completely.
+
+\begin{table}[ht]
+\centering
+\small
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{@{}llll@{}}
+\toprule
+Exhibit in~\cite{IKLMMNSW26} & Prior entry & Resolved value / status & Reference \\
+\midrule
+Figure~5: $\lays_2 \to \bfss_2$ & \texttt{?} & Separated ($\forall \ell \ge 2, r \ge 1$) & Thm.~\ref{thm:main1} \\
+Figure~5: $\lay_2 \to \bfs_2$ & \texttt{?} & Separated ($\forall \ell \ge 2, r \ge 1$) & Thm.~\ref{thm:main1} \\
+Table~2: $\chi$ row ($\bfss_1, \bfs_1$) & \texttt{?}, \texttt{?} & $\chi \le 2$: $(1,2)$; $\chi \ge 3$: $(\infty,\infty)$ & Thm.~\ref{thm:main2} \\
+Table~2: odd-$K_t$-minor-free ($\bfss_1, \bfs_1$) & \texttt{?}, \texttt{?} & Exact $t-2$ ($t \ge 3$), $t-1$ ($t \ge 2$) & Thm.~\ref{thm:main3} \\
+Table~2: odd-$K_t$-minor-free ($\lay_1$) & $O(t)$ & Exact $t-1$ ($t \ge 2$) & Thm.~\ref{thm:main3} \\
+Table~2: $K_t$-minor-free ($\bfss_1$) & $\le t-1$ & Exact $t-2$ ($t \ge 2$) & Thm.~\ref{thm:main3} \\
+Table~2: treewidth $k$ ($\bfss_1$) & $\le k+1$ & Exact $k$ ($k \ge 0$) & Thm.~\ref{thm:main3} \\
+Table~2: pathwidth $k$ ($\bfss_1$) & $\le k+1$ & $\le k$ (prose via $\tw \le \pw$; tight $k \le 2$) & Cor.~\ref{cor:pw} \\
+Table~2: planar ($\bfss_1$) & $\le 4$ & Exact $3$ (upper bound via Wagner 1937) & Thm.~\ref{thm:main3} \\
+Table~2: $n$-vertex ($\bfss_1$) & $\Omega(\log n)$ & Exact $\lfloor(n-1)/2\rfloor$ ($\forall n \ge 1$) & Thm.~\ref{thm:main5} \\
+\S3.5 Lemma~3.16 open Q ($\lay_2$) & Open & Strict $|E| < 2^{k-2}|V|$; exact $\sup = 2^{k-2}$ & Thm.~\ref{thm:main4} \\
+\bottomrule
+\end{tabular}
+\caption{Summary of all resolved open questions and tightened bounds relative to the rendered PDF of~\cite{IKLMMNSW26}. Upper-bound lifting for odd-$K_t$-minor-free graphs credits~\cite[\S5, Prop.~22, fns.~3--5]{KWY26}.}
+\label{tab:overview}
+\end{table}
+
+% =====================================================================
+\section{Foundational Properties and Forest Bounds}\label{sec:basics}
+% =====================================================================
+
+We first collect the foundational properties from~\cite{IKLMMNSW26} that our main proofs rely upon, keeping every derivation self-contained (formalized in \texttt{IteratedLayering\allowbreak Defs.lean}, \texttt{basicsSpec\_proved}).
+
+\begin{proposition}[Foundations~{\cite[Obs.~1.2, Lemmas~1.4, 2.8, 3.11, 3.12]{IKLMMNSW26}}]\label{prop:basics}
+Let $G = (V, E)$ be a finite simple graph, $S \subseteq V$, and $\ell \ge 1$. For every $f \in \{\lay_\ell, \lays_\ell, \bfs_\ell, \bfss_\ell\}$:
+\begin{enumerate}[label=(\alph*),leftmargin=2em,itemsep=1pt]
+  \item \emph{Single-vertex deletion:} $f(G[S]) \le 1 + f(G[S \setminus \{r\}])$ for every $r \in V$.
+  \item \emph{Vertex bound:} $f(G[S]) \le |S|$.
+  \item \emph{Parameter inequalities:} $\lays_\ell(G) \le \lay_\ell(G) \le \lays_\ell(G) + \omega(G)$, $\bfss_\ell(G) \le \bfs_\ell(G) \le \bfss_\ell(G) + \omega(G)$, $\lays_\ell(G) \le \bfss_\ell(G)$, and $\lay_\ell(G) \le \bfs_\ell(G)$.
+  \item \emph{Isomorphism invariance:} If $G \cong H$, then $f(G) = f(H)$.
+  \item \emph{Bipartite graphs:} If $G$ is bipartite, then $\bfss_1(G) \le 1$ and $\bfs_1(G) \le 2$.
+  \item \emph{Colorability:} If $\chi(G) \le c$, then $\lay_1(G) \le c$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+All claims follow by strong induction on $|S|$ (using $f(G[\emptyset]) = 0$). For~(a): if $r \notin S$ then $S \setminus \{r\} = S$. If $r \in S$ and $G[S]$ is a clique, then $|S| = 1 + |S \setminus \{r\}|$ (unstarred) or $0 \le 1$ (starred). If $G[S]$ is disconnected, every component $C$ of $G[S]$ either avoids $r$ (hence is a component of $G[S \setminus \{r\}]$, giving $f(G[C]) \le f(G[S \setminus \{r\}])$) or contains $r$ (in which case the induction hypothesis gives $f(G[C]) \le 1 + f(G[C \setminus \{r\}]) \le 1 + f(G[S \setminus \{r\}])$). If $G[S]$ is connected and non-complete, the deletion branch of Definition~\ref{def:params} directly yields $f(G[S]) \le 1 + f(G[S \setminus \{r\}])$. Item~(b) follows immediately from~(a) by induction on $|S|$.
+
+For~(c), every BFS layering is a layering, giving $\lays_\ell \le \bfss_\ell$ and $\lay_\ell \le \bfs_\ell$; replacing the clique base case $0$ by $|S| \le \omega(G)$ yields $\lays_\ell \le \lay_\ell \le \lays_\ell + \omega(G)$ and $\bfss_\ell \le \bfs_\ell \le \bfss_\ell + \omega(G)$ by induction on the derivation tree. Item~(d) holds because graph isomorphisms preserve cliques, connected components, layerings, and induced graph distances.
+
+For~(e), let $G[S]$ be bipartite with proper $2$-coloring $c : V \to \{0, 1\}$. If $G[S]$ is empty or a clique, then $|S| \le 2$, so $\bfss_1(G[S]) = 0 \le 1$ and $\bfs_1(G[S]) = |S| \le 2$. Disconnected subgraphs reduce to components. If $G[S]$ is connected and non-complete, fix $r \in S$ and take the BFS layering $\lambda_r$. Every edge $uv$ of $G[S]$ satisfies $c(u) \neq c(v)$ and hence $\lambda_r(u)$ and $\lambda_r(v)$ have opposite parity; thus each single layer $W_i(S, \lambda_r, 1)$ is an independent set (every component is a single vertex $K_1$, so $\bfss_1 = 0$ and $\bfs_1 \le 1$). Since $G[S]$ has at least one edge, every layer is strictly smaller than $S$, so $\lambda_r$ is proper and $\bfss_1(G[S]) \le 1$, $\bfs_1(G[S]) \le 2$.
+
+For~(f), induct on $c$. For $c = 0$, $S = \emptyset$ and $\lay_1 = 0$. For $c \ge 1$ and a proper coloring $g : S \to \{0, \dots, c-1\}$, we handle cliques ($|S| \le c$) and disconnected subgraphs directly. If $G[S]$ is connected and non-complete, then at least two colors appear; taking the two-layer layering $\lambda(v) = 0$ if $g(v) = c - 1$ and $\lambda(v) = 1$ otherwise (valid because $|\lambda(u) - \lambda(v)| \le 1$ trivially for $\{0,1\}$-valued functions) makes $W_0$ an independent set ($\lay_1 \le 1 \le c - 1$, as $c \ge 2$ since $G[S]$ has an edge) and $W_1$ $(c-1)$-colorable ($\lay_1 \le c - 1$ by induction). Both are strictly smaller than $S$, giving $\lay_1(G[S]) \le 1 + (c - 1) = c$.
+\end{proof}
+
+\begin{lemma}[Forest upper bound~{\cite[Lemma~7.1]{IKLMMNSW26}}]\label{lem:forest}
+For every finite acyclic graph (forest) $F$ and every integer $\ell \ge 1$,
+\[
+  \lays_\ell(F) \le \bfss_\ell(F) \le \ell \qquad\text{and}\qquad \lay_\ell(F) \le \bfs_\ell(F) \le \ell + 1.
+\]
+\end{lemma}
+
+\noindent\textit{Proof idea.}
+First show by induction on $d$ that a tree rooted at $r$ with eccentricity at most $d$ satisfies $\bfss_\ell \le d$ and $\bfs_\ell \le d + 1$ by simply deleting $r$ (dropping the radius of every child subtree by $1$). For a general tree $T$, if some root $r$ has eccentricity $\le \ell - 1$ we are done; otherwise the BFS layering from $r$ is proper for window width $\ell$, and every connected component of any $\ell$-layer window $W_i$ is a subtree of radius at most $\ell - 1$ rooted at its unique vertex in layer~$i$.
+
+\begin{proof}
+We first prove by induction on $d \ge 0$ that if $T = G[S]$ is a finite tree, $r \in S$, and $\dist_T(r, v) \le d$ for all $v \in S$, then $\bfss_\ell(T) \le d$ and $\bfs_\ell(T) \le d + 1$. If $d = 0$, then $S = \{r\}$ is a $K_1$, so $\bfss_\ell(T) = 0$ and $\bfs_\ell(T) = 1$. If $d \ge 1$, every connected component $C$ of $T - r$ is a tree containing a unique neighbor $r_C$ of $r$ in $T$. For any $v \in C$, the unique $r$--$v$ path in $T$ leaves $r$ via $r_C$ and stays inside $C$, so $\dist_{T[C]}(r_C, v) = \dist_T(r, v) - 1 \le d - 1$. By the induction hypothesis, $\bfss_\ell(T[C]) \le d - 1$ and $\bfs_\ell(T[C]) \le d$ for every $C$, hence $\bfss_\ell(T - r) \le d - 1$ and $\bfs_\ell(T - r) \le d$. By Proposition~\ref{prop:basics}(a), $\bfss_\ell(T) \le d$ and $\bfs_\ell(T) \le d + 1$.
+
+Now let $F$ be any finite forest. Since the parameter takes the maximum over components, assume $F = G[S]$ is a finite tree. If $F$ is a clique ($|S| \le 2$), then $\bfss_\ell(F) = 0 \le \ell$ and $\bfs_\ell(F) = |S| \le 2 \le \ell + 1$. Otherwise pick any $r \in S$. If $\dist_F(r, v) \le \ell - 1$ for all $v \in S$, the claim above gives $\bfss_\ell(F) \le \ell - 1 < \ell$ and $\bfs_\ell(F) \le \ell < \ell + 1$. Otherwise there exists $w \in S$ with $\dist_F(r, w) \ge \ell$. Then the BFS layering $\lambda_r$ is proper for width $\ell$: for every $i \in \N$, either $i = 0$ (so $w \notin W_0$) or $i \ge 1$ (so $r \notin W_i$). Consider any $i \in \N$ and any connected component $C$ of $F[W_i]$. Because $F$ is a tree, $C$ is a subtree; pick $r_C \in C$ minimizing $\lambda_r(x)$. We claim $\dist_{F[C]}(r_C, v) = \lambda_r(v) - \lambda_r(r_C)$ for every $v \in C$: indeed, the unique $r$--$v$ path $P$ in $F$ has strictly increasing $\lambda_r$-values along its vertices, and by acyclicity the unique $r_C$--$v$ path inside $C$ cannot dip below layer $\lambda_r(r_C)$, hence $r_C$ must lie on $P$ (if the lowest common ancestor $z$ of $r_C$ and $v$ in the rooted tree $(F, r)$ were distinct from $r_C$, then the unique $r_C$--$v$ path in $F$ would pass through $z \in C$ with $\lambda_r(z) < \lambda_r(r_C)$, contradicting minimality of $\lambda_r(r_C)$). Since $r_C, v \in W_i$, we have $\dist_{F[C]}(r_C, v) = \lambda_r(v) - \lambda_r(r_C) \le (i + \ell - 1) - i = \ell - 1$. By the radius claim, $\bfss_\ell(F[C]) \le \ell - 1$ and $\bfs_\ell(F[C]) \le \ell$. Taking the maximum over $C$ and $i$ gives $\bfss_\ell(F) \le \ell$ and $\bfs_\ell(F) \le \ell + 1$.
+\end{proof}
+
+% =====================================================================
+\section{Master Hub-Block Lower-Bound Engine}\label{sec:hub}
+% =====================================================================
+
+Every iterated-BFS lower bound for our high-girth separation graphs $G(k, \ell, g)$ and treewidth-$k$ graphs $T_k$ is derived from a single graph operation $J \bowtie_D H$ (formalized in \texttt{IteratedLayering\allowbreak HubEngine.lean}).
+
+\begin{definition}[$k$-robust hub and hub-block graph $J \bowtie_D H$]\label{def:hubblock}
+Let $k \ge 1$ and $D \ge 1$.
+\begin{itemize}[leftmargin=1.8em,itemsep=1pt]
+  \item A finite simple graph $J$ together with $k$ distinct \emph{apex} vertices $a_1, \dots, a_k \in V(J)$ is \emph{$k$-robust} if for every $Y \subseteq V(J)$ with $|Y| \le k - 2$, all surviving apexes $\{a_i : a_i \notin Y\}$ lie in a single connected component of $J - Y$. (In particular, $K_k$ is $k$-robust.)
+  \item Given $(J, a)$ and a finite simple graph $H$, the \emph{hub-block graph} $G = J \bowtie_D H$ has vertex set
+  \[
+    V(G) \coloneqq V(J) \;\sqcup\; \bigl(\{1, \dots, k\} \times V(H) \times \{1, \dots, D\}\bigr),
+  \]
+  and consists of $J$ together with $k$ pairwise disjoint \emph{blocks}
+  \[
+    B_i \coloneqq \{a_i\} \cup \bigl(\{i\} \times V(H) \times \{1, \dots, D\}\bigr) \qquad (i = 1, \dots, k),
+  \]
+  where for each $i$ and $u \in V(H)$, the vertices $q_{i,u,0} \coloneqq a_i, q_{i,u,1} \coloneqq (i,u,1), \dots, q_{i,u,D} \coloneqq (i,u,D)$ form a private path (\emph{ray}) of length $D$, and the terminal vertices $H_i \coloneqq \{(i,u,D) : u \in V(H)\}$ induce a copy of $H$ via $(i,u,D)(i,v,D) \in E(G) \iff uv \in E(H)$.
+\end{itemize}
+(Note: the definition works uniformly for $D = 1$, where each $H_i$ is joined directly to $a_i$ as a cone, and for $D \ge 2$.)
+\end{definition}
+
+\begin{lemma}[Distance potential and isolated copy lemma]\label{lem:potential}
+Let $G = J \bowtie_D H$ ($D \ge 1$), let $C \subseteq V(G)$ induce a connected subgraph $G[C]$, and suppose some block $B_i$ is contained in $C$. Define the potential $\varphi : B_i \to \{0, \dots, D\}$ by $\varphi(a_i) = 0$ and $\varphi(i, u, t) = t$. For every root $r \in C \setminus B_i$:
+\begin{enumerate}[label=(\alph*),leftmargin=2em,itemsep=1pt]
+  \item $\dist_{G[C]}(r, x) = \dist_{G[C]}(r, a_i) + \varphi(x)$ for all $x \in B_i$.
+  \item For every integer $\ell \ge 1$, letting $d \coloneqq \dist_{G[C]}(r, a_i) \ge 1$, the copy $H_i$ is a union of connected components (hence, if $H$ is connected, an exact connected component) of the $\ell$-layer BFS window $W_{d+D}(C, \lambda_r, \ell)$, isomorphic to $H$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For~(a), note first that every edge of $G$ between $B_i$ and $V(G) \setminus B_i$ is incident to $a_i$, because every vertex $(i, u, t) \in B_i \setminus \{a_i\}$ has all its neighbors inside $B_i$. Moreover, every edge $xy \in E(G[B_i])$ satisfies $|\varphi(x) - \varphi(y)| \le 1$ (ray edges change $\varphi$ by $1$, and edges inside $H_i$ preserve $\varphi = D$).
+
+Given any $x \in B_i$, take a shortest $r$--$x$ walk $P$ in $G[C]$. Since $r \notin B_i$ and $x \in B_i$, $P$ must visit $a_i$. Splitting $P$ at its \emph{last} occurrence of $a_i$ yields a prefix $P_1$ from $r$ to $a_i$ of length at least $d = \dist_{G[C]}(r, a_i)$, and a suffix $P_2$ from $a_i$ to $x$ lying entirely inside $B_i$. By induction along $P_2$, $\varphi(x) - \varphi(a_i) \le |P_2|$, so $|P| = |P_1| + |P_2| \ge d + \varphi(x)$. Conversely, concatenating a shortest $r$--$a_i$ walk in $G[C]$ with the ray $a_i = q_{i,u,0} - q_{i,u,1} - \dots - q_{i,u,t}$ (for $x = (i,u,t)$, or empty walk for $x = a_i$) gives a walk in $G[C]$ of length $d + \varphi(x)$. Thus $\dist_{G[C]}(r, x) = d + \varphi(x)$.
+
+For~(b), let $W \coloneqq W_{d+D}(C, \lambda_r, \ell)$. By~(a), every vertex $(i, u, D) \in H_i$ satisfies $\lambda_r(i, u, D) = d + D \in [d + D, d + D + \ell - 1]$, so $H_i \subseteq W$. Every neighbor of $(i, u, D)$ in $G$ outside $H_i$ is the unique ray predecessor $q_{i, u, D-1} \in B_i$ (which is $a_i$ if $D = 1$, and $(i, u, D-1)$ if $D \ge 2$). By~(a), $\lambda_r(q_{i, u, D-1}) = d + D - 1 < d + D$, so $q_{i, u, D-1} \notin W$. Therefore $H_i$ has no edges to $W \setminus H_i$, and $G[H_i] \cong H$ is closed under adjacency in $G[W]$.
+\end{proof}
+
+\begin{theorem}[Master hub-block lower bound]\label{thm:hub}
+Let $k \ge 2$, $D \ge 1$, and let $(J, a)$ be a $k$-robust hub. Let $H$ be a finite connected non-complete graph, and let $G = J \bowtie_D H$. Then \emph{simultaneously for every integer $\ell \ge 1$},
+\[
+  \bfss_\ell(G) \ge \min\bigl(k,\; 1 + \bfss_\ell(H)\bigr)
+  \qquad\text{and}\qquad
+  \bfs_\ell(G) \ge \min\bigl(k + 1,\; 1 + \bfs_\ell(H)\bigr).
+\]
+Moreover, if $J$ is connected (or every vertex of $J$ reaches some $a_i$), then $G$ is connected and non-complete.
+\end{theorem}
+
+\noindent\textit{Proof idea.}
+We track a vertex deletion set $X \subseteq V(G)$ of size at most $k - 2$. By $k$-robustness, the at least $k - |X| \ge 2$ \emph{intact} blocks (disjoint from $X$) all sit inside a single connected non-complete component $C_X$ of $G - X$. We prove the lower bound additively ($\min \le |X| + f(C_X)$, avoiding natural-number subtraction) by downward induction on $|X|$: a vertex deletion either adds $r$ to $X$ or hits $|X| = k - 2$ (leaving at least one intact non-complete block), while a BFS layering from any $r \in C_X$ misses some intact block $B_{i^*}$ (since at least two exist) and isolates $H_{i^*}$ in window $W_{d+D}$ by Lemma~\ref{lem:potential}.
+
+\begin{proof}
+Fix $\ell \ge 1$. For any $X \subseteq V(G)$ with $|X| \le k - 2$, call an index $i \in \{1, \dots, k\}$ \emph{intact} for $X$ if $B_i \cap X = \emptyset$. Because the blocks $B_1, \dots, B_k$ are pairwise disjoint, each vertex of $X$ hits at most one block, so at least $k - |X| \ge 2$ indices are intact. Put $Y \coloneqq X \cap V(J)$; then $|Y| \le |X| \le k - 2$. By $k$-robustness of $(J, a)$, all surviving apexes $\{a_i : i \text{ intact}\}$ lie in one connected component of $J - Y \subseteq G - X$. Since each intact block $B_i$ is connected (every $(i, u, t)$ connects via its ray to $a_i$), all intact blocks lie in a \emph{unique} connected component $C_X$ of $G - X$. Because $C_X$ contains an induced copy $H_i \cong H$ and $H$ is non-complete, $G[C_X]$ is connected and non-complete (hence $\bfss_\ell(G[C_X]) \ge 1$ and $\bfs_\ell(G[C_X]) \ge 2$).
+
+We prove by induction on $\mathrm{gap} \coloneqq (k - 2) - |X| \ge 0$ (for all $X$ with $|X| \le k - 2$) that
+\begin{equation}\label{eq:hub-inv}
+  \min\bigl(k,\; 1 + \bfss_\ell(H)\bigr) \le |X| + \bfss_\ell(G[C_X]),
+  \qquad
+  \min\bigl(k + 1,\; 1 + \bfs_\ell(H)\bigr) \le |X| + \bfs_\ell(G[C_X]).
+\end{equation}
+Let $f \in \{\bfss_\ell, \bfs_\ell\}$ and set $k_f \coloneqq k$ for $\bfss_\ell$ and $k_f \coloneqq k + 1$ for $\bfs_\ell$. Since $G[C_X]$ is connected and non-complete, Definition~\ref{def:params} yields an optimal step reducing $f(G[C_X])$ by~$1$:
+
+\emph{Case 1: Vertex deletion $f(G[C_X]) = 1 + f(G[C_X \setminus \{r\}])$ for some $r \in C_X$.}
+\begin{itemize}[leftmargin=1.8em,itemsep=1pt]
+  \item If $|X| = k - 2$ ($\mathrm{gap} = 0$), there are at least $2$ intact blocks for $X$, so at least one intact block $B_i$ avoids $r$ and lies entirely inside $C_X \setminus \{r\}$. The connected component $K$ of $G[C_X \setminus \{r\}]$ containing $B_i$ contains the induced non-complete copy $H_i \cong H$, so $K$ is connected and non-complete, forcing $\bfss_\ell(G[K]) \ge 1$ and $\bfs_\ell(G[K]) \ge 2$. Thus $f(G[C_X]) = 1 + f(G[C_X \setminus \{r\}]) \ge 1 + f(G[K]) \ge k_f - (k - 2) = k_f - |X|$, establishing~\eqref{eq:hub-inv}.
+  \item If $|X| \le k - 3$ ($\mathrm{gap} \ge 1$), set $X' \coloneqq X \cup \{r\}$. Then $|X'| = |X| + 1 \le k - 2$ (as $r \in C_X \subseteq V(G) \setminus X$). Every block intact for $X'$ is intact for $X$ and misses $r$, so it is contained in $C_X \setminus \{r\}$. Since $C_X \setminus \{r\}$ is a union of connected components of $G - X'$, the unique component $C_{X'}$ of $G - X'$ containing those blocks is a connected component of $G[C_X \setminus \{r\}]$. Therefore $f(G[C_{X'}]) \le f(G[C_X \setminus \{r\}]) = f(G[C_X]) - 1$, and applying the induction hypothesis to $X'$ gives
+  \[
+    \min(k_f, 1 + f(H)) \le |X'| + f(G[C_{X'}]) = (|X| + 1) + f(G[C_{X'}]) \le |X| + f(G[C_X]).
+  \]
+\end{itemize}
+
+\emph{Case 2: Proper BFS layering $f(G[C_X]) = 1 + \max_{i \ge 0} f(G[W_i(C_X, \lambda_r, \ell)])$ for some $r \in C_X$.}
+Since there are at least $2$ pairwise disjoint intact blocks for $X$, pick an intact index $i^*$ with $r \notin B_{i^*}$. Put $d \coloneqq \dist_{G[C_X]}(r, a_{i^*}) \ge 1$. By Lemma~\ref{lem:potential}(b), $H_{i^*} \cong H$ is an exact connected component of $W_{d+D}(C_X, \lambda_r, \ell)$. Therefore
+\[
+  f(G[C_X]) \ge 1 + f\bigl(G[W_{d+D}(C_X, \lambda_r, \ell)]\bigr) \ge 1 + f(H) \ge \min(k_f, 1 + f(H)) - |X|.
+\]
+
+In both cases~\eqref{eq:hub-inv} holds. Setting $X = \emptyset$ (so $C_\emptyset$ is a connected component of $G$, giving $f(G[C_\emptyset]) \le f(G)$) yields the theorem. Finally, if every vertex of $J$ reaches some apex in $J$, then $G$ is connected because $J$ itself connects all apexes ($k$-robustness at $Y = \emptyset$) and every ray connects to its apex; $G$ is non-complete since $H_1 \cong H$ is induced and non-complete.
+\end{proof}
+
+% =====================================================================
+\section{Separating Iterated Layerings from Iterated BFS and Chromatic Thresholds}\label{sec:sep}
+% =====================================================================
+
+In this section we resolve both open arrows in~\cite[Figure~5]{IKLMMNSW26} ($\lays_2 \to \bfss_2$ and $\lay_2 \to \bfs_2$), generalize the separation simultaneously to all $\ell \ge 2$ and all $r \ge 1$, establish sharp separation thresholds, and resolve both ``\texttt{?}'' entries in the chromatic number row of~\cite[Table~2]{IKLMMNSW26} (formalized in \texttt{IteratedLayering\allowbreak Thresholds.lean} and \texttt{IteratedLayering\allowbreak Separation.lean}).
+
+\subsection{The Recursive Family \texorpdfstring{$G(k, \ell, g)$}{G(k, l, g)} and Forest-Window Layerings}
+
+\begin{definition}[Subdivided complete bipartite hub and $G(k, \ell, g)$]\label{def:sepgraph}
+For integers $p, q \ge 1$ and $m \ge 1$, let $K_{p,q}^{(m)}$ denote the graph obtained from the complete bipartite graph $K_{p,q}$ (with parts $\{z_1, \dots, z_p\}$ and $\{a_1, \dots, a_q\}$) by replacing each edge $z_u a_i$ with a private path $P_{u,i}$ of length $L = m + 1$ having $m$ internal vertices $P_{u,i}[1], \dots, P_{u,i}[m]$.
+
+Fix integers $\ell \ge 1$ and $g \ge 2$. Set the \emph{even} subdivision parameter $m \coloneqq 2\max(\ell, g) \ge 4$ and the \emph{odd} path length $L \coloneqq m + 1 = 2\max(\ell, g) + 1 \ge 5$. Define the maximum layer index $R_k$ and the graph $G(k, \ell, g)$ recursively on $k \ge 1$ by:
+\begin{itemize}[leftmargin=1.8em,itemsep=1pt]
+  \item $G(1, \ell, g) \coloneqq P_3$ (the $3$-vertex path) and $R_1 \coloneqq 0$ (and set $G(0, \ell, g) \coloneqq P_3$, $R_0 \coloneqq 0$);
+  \item for $k \ge 2$, let $D_k \coloneqq \max(R_{k-1} + \ell, g) \ge 2$, $R_k \coloneqq L + \ell + R_{k-1}$, and
+  \[
+    G(k, \ell, g) \coloneqq K_{k-1, k}^{(m)} \bowtie_{D_k} G(k - 1, \ell, g),
+  \]
+  using the $q = k$ vertices $a_1, \dots, a_k$ as apexes.
+\end{itemize}
+\end{definition}
+
+For instance, when $(\ell, g) = (2, 2)$ we have $m = 4, L = 5$: $G(1,2,2) = P_3$ ($3$ vertices, $R_1 = 0$), $G(2,2,2)$ has $D_2 = 2$, $R_2 = 7$, and $11 + 2 \cdot 3 \cdot 2 = 23$ vertices, and $G(3,2,2)$ has $D_3 = 9$, $R_3 = 14$, and $29 + 3 \cdot 23 \cdot 9 = 650$ vertices.
+
+\begin{lemma}[Properties of the hub $K_{k-1, k}^{(m)}$]\label{lem:subdivbip}
+For every $k \ge 2$ and even $m \ge 4$ ($L = m + 1$ odd), the graph $J = K_{k-1, k}^{(m)}$ satisfies:
+\begin{enumerate}[label=(\alph*),leftmargin=2em,itemsep=1pt]
+  \item $(J, a)$ is $k$-robust, and $J$ is connected.
+  \item $J$ is bipartite, with proper $2$-coloring assigning $0$ to every $z_u$, $1$ to every $a_i$, and $t \bmod 2$ to $P_{u,i}[t]$ ($1 \le t \le m$).
+  \item Every cycle in $J$ has length at least $4L = 4(m + 1)$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For~(a), the $k - 1$ vertex sets $S_u \coloneqq \{z_u\} \cup \bigcup_{i=1}^k \{P_{u,i}[1], \dots, P_{u,i}[m]\}$ ($u = 1, \dots, k - 1$) are pairwise disjoint and contain no apex $a_i$. Any deletion set $Y \subseteq V(J)$ with $|Y| \le k - 2$ misses at least one set $S_{u^*}$. Every surviving apex $a_i \notin Y$ connects to $z_{u^*}$ along the intact path $P_{u^*, i}$, so all surviving apexes belong to one component of $J - Y$. Taking $Y = \emptyset$ and observing that every internal vertex lies on a path between $z_u$ and $a_i$ shows $J$ is connected.
+
+Item~(b) is immediate because $m$ is even: $P_{u,i}[1]$ gets color $1 \neq 0$, consecutive internal vertices alternate colors, and $P_{u,i}[m]$ gets color $0 \neq 1$.
+
+For~(c), every internal vertex $P_{u,i}[t]$ has degree $2$ in $J$, so any simple cycle $C$ visiting an internal vertex of $P_{u,i}$ must traverse the entire path $P_{u,i}$ (contributing $L$ edges). Contracting the subdivided edges maps $C$ onto a simple cycle in the simple bipartite graph $K_{k-1, k}$, which has length at least $4$. Hence $|C| \ge 4L$.
+\end{proof}
+
+\begin{lemma}[Structural and girth properties of $G(k, \ell, g)$]\label{lem:sep-struct}
+For all integers $k \ge 1$, $\ell \ge 1$, and $g \ge 2$, the graph $G = G(k, \ell, g)$ is connected, non-complete, $2$-degenerate, $3$-colorable, triangle-free, and has girth at least $2g + 1$. Moreover, for $k \ge 2$, $G$ is not bipartite, so $\chi(G) = 3$.
+\end{lemma}
+
+\begin{proof}
+We induct on $k$. For $k = 1$, $G(1, \ell, g) = P_3$ is connected, non-complete, $1$-degenerate (hence $2$-degenerate), $2$-colorable (hence $3$-colorable), and acyclic (so vacuously triangle-free and of girth $\ge 2g + 1$).
+
+Now let $k \ge 2$, write $H \coloneqq G(k - 1, \ell, g)$, $D \coloneqq D_k \ge g \ge 2$, and $J \coloneqq K_{k-1, k}^{(m)}$ ($m = 2\max(\ell, g) \ge 4$, $L = m + 1 \ge 2g + 1$).
+\begin{itemize}[leftmargin=1.8em,itemsep=2pt]
+  \item \emph{Connected and non-complete:} By Lemma~\ref{lem:subdivbip}(a) and Theorem~\ref{thm:hub}.
+  \item \emph{$2$-degeneracy:} Order the vertices of $G$ by placing: (1) all internal vertices $P_{u,i}[t]$ of $J$ (each has degree $2$ in $G$, hence forward degree $\le 2$); (2) all internal ray vertices $(i, u, t)$ for $1 \le t \le D - 1$ (each has degree $2$ in $G$); (3) all vertices $z_u$ and $a_i$ of $J$ (once groups (1)--(2) are deleted, every $z_u$ and $a_i$ is isolated, forward degree $0$, since $m \ge 1$ and $D \ge 2$); (4) the copies $H_1, \dots, H_k$ sequentially, each ordered by a $2$-degeneracy ordering of $H$ from the induction hypothesis (with no edges between distinct copies $H_i, H_j$). Every vertex has forward degree at most $2$.
+  \item \emph{Proper $3$-coloring:} Color $J$ with $\{0, 1\}$ via Lemma~\ref{lem:subdivbip}(b) (so every $a_i$ gets color $1$). Color each copy $H_i$ via a proper $3$-coloring $c_H : V(H) \to \{0, 1, 2\}$ from the induction hypothesis. Along each ray $a_i = q_{i,u,0}, q_{i,u,1}, \dots, q_{i,u,D} = (i,u,D)$ (with $D \ge 2$ and endpoint color $e = c_H(u)$): for $1 \le t \le D - 2$, color $q_{i,u,t}$ by $0$ if $t$ is odd and $1$ if $t$ is even (so $q_{i,u,1}$ has color $0 \neq 1 = c(a_i)$); color $q_{i,u,D-1}$ by any color in $\{0, 1, 2\}$ distinct from both $c(q_{i,u,D-2})$ and $e$. Every edge is properly colored.
+  \item \emph{Non-bipartiteness for $k \ge 2$:} Since $H$ is connected and non-complete, $H$ has at least one edge $uv$. In block $B_1$, the closed walk $a_1 - q_{1,u,1} - \dots - q_{1,u,D} - q_{1,v,D} - \dots - q_{1,v,1} - a_1$ is a simple cycle of odd length $2D + 1$, ruling out any proper $2$-coloring.
+  \item \emph{Girth at least $2g + 1$ (and triangle-freeness since $2g + 1 \ge 5$):} Let $C$ be any simple cycle in $G$. Every apex $a_i$ separates $B_i \setminus \{a_i\}$ from the rest of $G$, so a simple cycle $C$ cannot visit both $B_i \setminus \{a_i\}$ and $V(G) \setminus B_i$ (otherwise it would pass through $a_i$ twice). Thus either: (i) $C \subseteq J$, in which case $|C| \ge 4L > 2g + 1$ by Lemma~\ref{lem:subdivbip}(c); (ii) $C \subseteq B_i$ and $a_i \in V(C)$, in which case leaving and returning to $a_i$ forces $C$ to traverse two distinct full rays $q_{i,u,0\dots D}$ and $q_{i,v,0\dots D}$ (internal ray vertices have degree $2$) plus at least one edge inside $H_i$, giving $|C| \ge 2D + 1 \ge 2g + 1$; or (iii) $C \subseteq B_i \setminus \{a_i\}$, in which case the degree-$2$ ray vertices are pendant paths attached to $H_i$ and cannot lie on a cycle, so $C \subseteq H_i \cong H$ and $|C| \ge 2g + 1$ by induction. \qedhere
+\end{itemize}
+\end{proof}
+
+\begin{lemma}[Forest-window layering of $G(k, \ell, g)$]\label{lem:sep-layer}
+For all integers $k \ge 1$, $\ell \ge 2$, and $g \ge 2$, the graph $G(k, \ell, g)$ admits a layering $\lambda_k : V(G(k, \ell, g)) \to \{0, \dots, R_k\}$ such that every $\ell$-layer window $W_j(V, \lambda_k, \ell)$ ($j \in \N$) induces an acyclic graph (forest). Consequently,
+\[
+  \lays_\ell\bigl(G(k, \ell, g)\bigr) \le \ell + 1
+  \qquad\text{and}\qquad
+  \lay_\ell\bigl(G(k, \ell, g)\bigr) \le \ell + 2.
+\]
+\end{lemma}
+
+\noindent\textit{Proof idea.}
+Label $J$ linearly from $z_u$ (layer $0$) to $a_i$ (layer $L$). Shift every copy $H_i$ up to start at layer $L + \ell$, and label each ray $q_{i,u,1\dots D}$ by staying flat at layer $L + 1$ before climbing linearly by $+1$ per step into $L + \ell + \lambda_{k-1}(u)$. Because $L > \ell$, no $\ell$-layer window ever touches both $z_u$ and $a_i$, nor both $a_i$ and $H_i$; windows starting at $j \ge L + 1$ disconnect the blocks $B_i$, and every ray piece is a pendant tree attached to a single vertex of $H_i$.
+
+\begin{proof}
+Induct on $k$. For $k = 1$, $G(1, \ell, g) = P_3$ is already a forest, so $\lambda_1 \equiv 0$ (with $R_1 = 0$) works.
+
+For $k \ge 2$, set $H = G(k-1, \ell, g)$, $m = 2\max(\ell, g)$, $L = m + 1 \ge 2\ell + 1$, $D = D_k = \max(R_{k-1} + \ell, g)$, and define $\lambda_k : V(G(k, \ell, g)) \to \{0, \dots, R_k\}$ (where $R_k = L + \ell + R_{k-1}$) by:
+\[
+  \lambda_k(z_u) = 0, \qquad
+  \lambda_k(P_{u,i}[t]) = t \;\;(1 \le t \le m), \qquad
+  \lambda_k(a_i) = L,
+\]
+and for every block vertex $(i, u, t)$ ($1 \le t \le D$):
+\[
+  \lambda_k(i, u, t) \coloneqq \max\bigl(L + 1,\; L + \ell + \lambda_{k-1}(u) - (D - t)\bigr).
+\]
+Since $0 \le \lambda_{k-1}(u) \le R_{k-1}$ and $D \ge R_{k-1} + \ell$:
+\begin{itemize}[leftmargin=1.8em,itemsep=1pt]
+  \item At $t = 1$: $L + \ell + \lambda_{k-1}(u) - (D - 1) = L + 1 - (D - \ell - \lambda_{k-1}(u)) \le L + 1$, so $\lambda_k(i, u, 1) = L + 1$ (adjacent to $a_i$ at layer $L$, difference $1$).
+  \item For $1 \le t < D$: incrementing $t$ increases the second argument by $1$, so $\lambda_k(i, u, t + 1) - \lambda_k(i, u, t) \in \{0, 1\}$.
+  \item At $t = D$: $\lambda_k(i, u, D) = L + \ell + \lambda_{k-1}(u) \le R_k$, so edges inside $H_i$ change $\lambda_k$ by $|\Delta\lambda_{k-1}| \le 1$.
+\end{itemize}
+Thus $\lambda_k$ is a valid layering taking values in $\{0, \dots, R_k\}$.
+
+Now fix $j \in \N$ and suppose for contradiction that $W_j \coloneqq W_j(V, \lambda_k, \ell)$ contains a simple cycle $C$. We partition $j$ into four regimes:
+\begin{enumerate}[leftmargin=1.8em,itemsep=1pt]
+  \item $j = 0$: Every vertex in $W_0$ has layer $< \ell < L$, so $W_0$ omits all $a_i$ and all block vertices $(i, u, t)$. Hence $G[W_0]$ is a disjoint union of $k - 1$ subdivided stars centered at $z_1, \dots, z_{k-1}$, which is acyclic.
+  \item $1 \le j \le L - \ell$: $W_j$ contains layers in $[1, L - 1]$, omitting every $z_u$, every $a_i$, and all block vertices. Thus $G[W_j]$ is a disjoint union of subpaths of the $P_{u,i}$, acyclic.
+  \item $L - \ell + 1 \le j \le L$: Here $j \ge 1$ (so no $z_u \in W_j$) and $j + \ell - 1 \le L + \ell - 1 < L + \ell$ (so no vertex of any $H_i$ lies in $W_j$). Thus $G[W_j]$ consists of $k$ pairwise disjoint subdivided stars centered at $a_1, \dots, a_k$ (whose branches are suffixes of $P_{u,i}$ and prefixes of rays $q_{i,u,1\dots D-1}$), which is acyclic.
+  \item $j \ge L + 1$: Here $W_j$ omits the entire hub $J$ (including every apex $a_i$), so $G[W_j]$ is the disjoint union of the induced subgraphs $G[W_j \cap (B_i \setminus \{a_i\})]$. Therefore $C$ lies in some $B_i \setminus \{a_i\}$. Every internal ray vertex $(i, u, t)$ ($1 \le t \le D - 1$) has degree at most $2$ inside $B_i \setminus \{a_i\}$ and $(i, u, 1)$ has degree at most $1$; by induction on $t$, no internal ray vertex can belong to a simple cycle in $B_i \setminus \{a_i\}$. Hence $C \subseteq H_i \cap W_j$. Translating layers down by $L + \ell$ gives $H_i \cap W_j \subseteq \{(i, u, D) : u \in W_{j'}(V(H), \lambda_{k-1}, \ell)\}$ where $j' = \max(0, j - (L + \ell))$ (with equality whenever $j \ge L + \ell$, and inclusion in $W_0(V(H), \lambda_{k-1}, \ell)$ for $L + 1 \le j < L + \ell$). By the induction hypothesis, $H[W_{j'}]$ is acyclic, a contradiction.
+\end{enumerate}
+
+Finally, to bound $\lays_\ell$ and $\lay_\ell$: for $k = 1$, Lemma~\ref{lem:forest} directly gives $\lays_\ell(P_3) \le \ell < \ell + 1$ and $\lay_\ell(P_3) \le \ell + 1 < \ell + 2$. For $k \ge 2$, $\lambda_k$ attains both $0$ (at $z_1$) and $L > \ell$ (at $a_1$), so no $\ell$-layer window contains both $z_1$ and $a_1$; hence $\lambda_k$ is proper. Applying one layering step with $\lambda_k$ followed by Lemma~\ref{lem:forest} on each acyclic window $G[W_j]$ yields $\lays_\ell(G(k, \ell, g)) \le 1 + \ell$ and $\lay_\ell(G(k, \ell, g)) \le 1 + (\ell + 1) = \ell + 2$.
+\end{proof}
+
+\subsection{Sharp Separation Thresholds, Split-Cocktail Graphs, and \texorpdfstring{$P_3$}{P\_3} Blowups}
+
+Before stating Theorems~\ref{thm:main1} and~\ref{thm:main2}, we prove the four positive threshold equalities and analyze the two companion extremal families.
+
+\begin{lemma}[Positive threshold equalities]\label{lem:thresholds}
+Let $G = (V, E)$ be a finite simple graph and $\ell \ge 1$.
+\begin{enumerate}[label=(\alph*),leftmargin=2em,itemsep=1pt]
+  \item $\lays_\ell(G) = 0 \iff \bfss_\ell(G) = 0 \iff$ every connected component of $G$ is a clique.
+  \item If $\lay_1(G) \le 2$, then $\bfs_1(G) = \lay_1(G) \le 2$.
+  \item If $\lay_2(G) \le 2$, then $\bfs_2(G) = \lay_2(G) \le 2$.
+  \item If $G$ is triangle-free and $\lays_2(G) \le 1$, then $\bfss_2(G) = \lays_2(G) \le 1$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Item~(a) follows immediately from Definition~\ref{def:params}: a connected non-complete component forces both $\lays_\ell \ge 1$ and $\bfss_\ell \ge 1$, while cliques give $0$.
+
+Note that for both $\ell = 1$ and $\ell = 2$, $\lay_\ell(G) = 0 \iff V = \emptyset \iff \bfs_\ell(G) = 0$, and $\lay_\ell(G) \le 1 \iff E = \emptyset \iff \bfs_\ell(G) \le 1$ (any edge induces a $K_2$, forcing $\lay_\ell \ge 2$). Thus to prove~(b) and~(c) it suffices, given $\lay_\ell(G) \le 2$, to show $\bfs_\ell(G) \le 2$ (as $\lay_\ell \le \bfs_\ell$), and we may assume $G$ is connected and non-complete.
+\begin{itemize}[leftmargin=1.8em,itemsep=1pt]
+  \item For~(b) ($\ell = 1$): if $\lay_1(G) = 2$ via deleting $r$, then $\lay_1(G - r) \le 1$, so $G - r$ is edgeless, hence $G$ is a star (bipartite). If via a proper layering $\lambda$, every single layer $W_i$ has $\lay_1 \le 1$, so every $W_i$ is an independent set, and $v \mapsto \lambda(v) \bmod 2$ is a proper $2$-coloring of $G$. In both cases $G$ is bipartite, so $\bfs_1(G) \le 2$ by Proposition~\ref{prop:basics}(e).
+  \item For~(c) ($\ell = 2$): if $\lay_2(G) = 2$ via deleting $r$, then $G - r$ is edgeless, so deleting $r$ gives $\bfs_2(G) \le 1 + \bfs_2(G - r) \le 2$. A proper $2$-layer layering $\lambda$ with $\lay_2(G[W_i]) \le 1$ for all $i$ is impossible when $G$ is connected with an edge $uv$: letting $i = \min(\lambda(u), \lambda(v))$, both $u$ and $v$ lie in $W_i$, so $G[W_i]$ contains an edge, contradicting $\lay_2(G[W_i]) \le 1$.
+\end{itemize}
+
+For~(d), assume $G$ is triangle-free and $\lays_2(G) \le 1$; we show $\bfss_2(G) \le 1$ by reducing to a connected non-complete component $G$ (so $|V| \ge 3$). If $\lays_2(G) = 1$ via deleting $r$, then $\lays_2(G - r) = 0$, hence $\bfss_2(G - r) = 0$ by~(a), giving $\bfss_2(G) \le 1$. Otherwise there is a proper layering $\lambda$ such that every $2$-layer window $G[W_i]$ has $\lays_2 = 0$, i.e., every component of $G[W_i]$ is a clique; since $G$ is triangle-free, every component of $G[W_i]$ has size at most $2$ ($K_1$ or $K_2$). Thus for any vertex $v$ at layer $j$, all neighbors of $v$ lie in $W_{j-1} \cup W_j$ (taking $W_{-1} \coloneqq \emptyset$ when $j = 0$); $v$ has at most $1$ neighbor inside $W_{j-1}$ and at most $1$ neighbor inside $W_j$. Therefore $\Delta(G) \le 2$. Moreover, pick a vertex $r \in V$ minimizing $\lambda(x)$ (say $j_{\min} = \min_{x \in V} \lambda(x)$). Every neighbor of $r$ lies in $W_{j_{\min}} = V_{j_{\min}} \cup V_{j_{\min}+1}$, whose connected components have size at most $2$, so $\deg_G(r) \le 1$ (in fact $\deg_G(r) = 1$, since $G$ is connected with $|V| \ge 3$). Because $\deg_G(r) = 1$ and $\Delta(G) \le 2$, induction on distance shows that every BFS layer $V_t$ from $r$ has $|V_t| \le 1$ (since $V_0 = \{r\}$, $|V_1| = 1$, and for $t \ge 1$ the unique vertex of $V_t$ already has a neighbor in $V_{t-1}$ and hence at most one neighbor in $V_{t+1}$). Since $|V| \ge 3$, $\lambda_r$ has at least $3$ nonempty layers (so it is proper for $\ell = 2$), and every $2$-layer window $W_i$ satisfies $|W_i| \le 2$ (so every component of $G[W_i]$ is a clique, $\bfss_2 = 0$). Hence $\bfss_2(G) \le 1$.
+\end{proof}
+
+\begin{lemma}[Split-cocktail graphs $K_{2^{(b)}, 1^{(a)}}$]\label{lem:splitcocktail}
+For $b, a \in \N$, let $K_{2^{(b)}, 1^{(a)}}$ be the complete multipartite graph on $2b + a$ vertices consisting of $b$ independent pairs (\emph{twin non-edges}) $\{u_{j,0}, u_{j,1}\}$ ($1 \le j \le b$) and $a$ universal vertices $w_1, \dots, w_a$. Then:
+\begin{enumerate}[label=(\alph*),leftmargin=2em,itemsep=1pt]
+  \item $\bfss_1\bigl(K_{2^{(b)}, 1^{(a)}}\bigr) = \begin{cases} 0 & \text{if } b = 0, \\ b - 1 & \text{if } b \ge 1 \text{ and } a = 0, \\ b & \text{if } b \ge 1 \text{ and } a \ge 1. \end{cases}$
+  \item For every $m \ge 1$, $\lays_1\bigl(K_{2^{(m)}, 1}\bigr) = 1$ while $\bfss_1\bigl(K_{2^{(m)}, 1}\bigr) = m$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For~(a), let $g(b, a)$ denote the right-hand side. We induct on $2b + a$. If $b = 0$, the graph is the clique $K_a$, so $\bfss_1 = 0 = g(0, a)$. If $b = 1, a = 0$, the graph is $2K_1$ (disconnected, clique components), so $\bfss_1 = 0 = g(1, 0)$. Now assume $b \ge 1$ and $2b + a \ge 3$, so $G = K_{2^{(b)}, 1^{(a)}}$ is connected and non-complete. Inspect every legal first move:
+\begin{itemize}[leftmargin=1.8em,itemsep=1pt]
+  \item Deleting a universal vertex $w_s$ (when $a \ge 1$) leaves $K_{2^{(b)}, 1^{(a-1)}}$, with value $g(b, a - 1) \ge b - 1$ (equality iff $a = 1$).
+  \item Deleting a paired vertex $u_{j,s}$ leaves $u_{j,1-s}$ adjacent to all remaining vertices, producing $K_{2^{(b-1)}, 1^{(a+1)}}$, with value $g(b - 1, a + 1) = b - 1$.
+  \item A BFS layering from a universal vertex $w_s$ (when $a \ge 1$) has $V_0 = \{w_s\}$ and $V_1 = V \setminus \{w_s\} \cong K_{2^{(b)}, 1^{(a-1)}}$, with maximum window value $g(b, a - 1) \ge b - 1$.
+  \item A BFS layering from a paired vertex $u_{j,s}$ has $V_0 = \{u_{j,s}\}$, $V_1 = V \setminus \{u_{j,0}, u_{j,1}\} \cong K_{2^{(b-1)}, 1^{(a)}}$, and $V_2 = \{u_{j,1-s}\}$, with maximum window value $g(b - 1, a)$.
+\end{itemize}
+If $a = 0$ (so $b \ge 2$), the paired BFS gives $1 + g(b - 1, 0) = 1 + (b - 2) = b - 1$, while deleting a paired vertex gives $1 + g(b - 1, 1) = b \ge b - 1$; hence $\bfss_1 = b - 1 = g(b, 0)$. If $a \ge 1$, every single move leaves a window/subgraph of value at least $b - 1$ (since $g(b-1, a) = b - 1$, $g(b-1, a+1) = b - 1$, and $g(b, a-1) \ge b - 1$), and paired deletion attains $1 + (b - 1) = b = g(b, a)$.
+
+For~(b), put $\lambda(u_{j,0}) = 0$, $\lambda(u_{j,1}) = 1$ ($1 \le j \le m$), and $\lambda(w_1) = 0$. Since $|\lambda(x) - \lambda(y)| \le 1$ everywhere, $\lambda$ is a proper $1$-layer layering whose two layers $W_0 = \{u_{1,0}, \dots, u_{m,0}, w_1\} \cong K_{m+1}$ and $W_1 = \{u_{1,1}, \dots, u_{m,1}\} \cong K_m$ are both cliques. Hence $\lays_1(K_{2^{(m)}, 1}) \le 1$, and equality holds because $K_{2^{(m)}, 1}$ is connected and non-complete.
+\end{proof}
+
+\begin{lemma}[{$P_3$ clique blowups $P_3[K_a, K_b, K_c]$}]\label{lem:p3blowup}
+For $a, b, c \in \N$, let $P_3[K_a, K_b, K_c] \coloneqq (K_a \sqcup K_c) \vee K_b$ denote the graph with three pairwise disjoint cliques $A, B, C$ of sizes $a, b, c$, all edges between $A$ and $B$, all edges between $B$ and $C$, and no edges between $A$ and $C$. Write $P_3[K_k] \coloneqq P_3[K_k, K_k, K_k]$. Then:
+\begin{enumerate}[label=(\alph*),leftmargin=2em,itemsep=1pt]
+  \item $\bfss_2\bigl(P_3[K_a, K_b, K_c]\bigr) = \min(a, b, c)$ if $a, b, c \ge 1$, and $0$ otherwise.
+  \item For every $k \ge 1$, $\lays_2\bigl(P_3[K_k]\bigr) = 1$ while $\bfss_2\bigl(P_3[K_k]\bigr) = k$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For~(a), induct on $a + b + c$. If $a = 0$, $b = 0$, or $c = 0$, every connected component is a clique, so $\bfss_2 = 0$. Now assume $a, b, c \ge 1$; then $G = P_3[K_a, K_b, K_c]$ is connected and non-complete. Deleting a vertex drops one of $a, b, c$ by $1$, yielding minimum $1 + \min(a - 1, b - 1, c - 1) = \min(a, b, c)$ by induction. Consider any BFS layering $\lambda_r$:
+\begin{itemize}[leftmargin=1.8em,itemsep=1pt]
+  \item If $r \in B$, then $r$ is universal, so $V_0 = \{r\}$ and $V_1 = V \setminus \{r\}$; thus $W_0 = V$ and $\lambda_r$ is \emph{not proper} for width $\ell = 2$.
+  \item If $r \in A$, then $V_0 = \{r\}$, $V_1 = (A \setminus \{r\}) \cup B$, and $V_2 = C$. The window $W_1 = V_1 \cup V_2$ induces $P_3[K_{a-1}, K_b, K_c]$, giving value at least $1 + \bfss_2(P_3[K_{a-1}, K_b, K_c]) \ge \min(a, b, c)$ (note that for $a = 1$, $1 + 0 = 1 = \min(1, b, c)$).
+  \item If $r \in C$, symmetrically $W_1$ induces $P_3[K_a, K_b, K_{c-1}]$, giving at least $\min(a, b, c)$.
+\end{itemize}
+Hence $\bfss_2(P_3[K_a, K_b, K_c]) = \min(a, b, c)$.
+
+For~(b), define $\lambda$ on $P_3[K_k]$ by $\lambda(A) = 0$, $\lambda(B) = 1$, $\lambda(C) = 2$. This is a proper $2$-layer layering whose nonempty windows are $W_0 = A \cup B \cong K_{2k}$, $W_1 = B \cup C \cong K_{2k}$, and $W_2 = C \cong K_k$, all cliques. Hence $\lays_2(P_3[K_k]) = 1$ (since $k \ge 1$ makes $P_3[K_k]$ connected and non-complete).
+\end{proof}
+
+\subsection{Main Theorems 1 and 2}
+
+\begin{theorem}[Resolution of Figure~5, all-$\ell$ separation, and sharp thresholds]\label{thm:main1}
+\begin{enumerate}[label=(\alph*),leftmargin=2em,itemsep=2pt]
+  \item \emph{All-$\ell$, all-$r$ high-girth separation:} For every $\ell \ge 2$, $k \ge 1$, and $g \ge 2$, the graph $G = G(\max(k, 2), \ell, g)$ is connected, $2$-degenerate, triangle-free, of exact chromatic number $\chi(G) = 3$ and girth at least $2g + 1$, and satisfies
+  \[
+    \lays_\ell(G) \le \ell + 1, \qquad \lay_\ell(G) \le \ell + 2,
+  \]
+  while \emph{simultaneously for every $r \ge 1$}, $\bfss_r(G) \ge k$ and $\bfs_r(G) \ge k + 1$. In particular ($\ell = r = 2$), both open arrows $\lays_2 \to \bfss_2$ and $\lay_2 \to \bfs_2$ in~\cite[Figure~5]{IKLMMNSW26} fail (with $\lays_2 \le 3$ and $\lay_2 \le 4$).
+  \item \emph{Sharp separation thresholds:}
+  \begin{itemize}[leftmargin=1.4em,itemsep=1pt]
+    \item $\lays_\ell = 0 \iff \bfss_\ell = 0$ ($\forall \ell \ge 1$); at $\lays_1 = 1$, $K_{2^{(m)}, 1}$ has $\lays_1 = 1$ and $\bfss_1 = m$ ($\forall m \ge 1$).
+    \item $\lay_1 \le 2 \implies \bfs_1 = \lay_1$; at $\lay_1 = 3$, for all $k \ge 2, g \ge 2$, $G(k, 2, g)$ is $2$-degenerate, $\chi = 3$, girth $\ge 2g + 1$, with exact $\lay_1 = 3$ and $\bfss_1 \ge k, \bfs_1 \ge k + 1$.
+    \item At $\lays_2 = 1$, $P_3[K_k]$ has $\lays_2 = 1$ and $\bfss_2 = k$ ($\forall k \ge 1$); conversely, for \emph{triangle-free} graphs, $\lays_2 \le 1 \implies \bfss_2 = \lays_2 \le 1$.
+    \item $\lay_2 \le 2 \implies \bfs_2 = \lay_2$ (contrasting with $\lay_2 \le 4$ unbounded from~(a)).
+  \end{itemize}
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+We first verify by induction on $k \ge 1$ that for all $\ell \ge 1$, $g \ge 2$, and \emph{all} $r \ge 1$, $\bfss_r(G(k, \ell, g)) \ge k$ and $\bfs_r(G(k, \ell, g)) \ge k + 1$. For $k = 1$, $P_3$ is connected and non-complete, so $\bfss_r(P_3) \ge 1$ and $\bfs_r(P_3) \ge 2$. For $k \ge 2$, Lemma~\ref{lem:subdivbip}(a) gives $k$-robustness of $K_{k-1, k}^{(m)}$ and Lemma~\ref{lem:sep-struct} shows $G(k-1, \ell, g)$ is connected and non-complete; Theorem~\ref{thm:hub} and the induction hypothesis give
+\[
+  \bfss_r(G(k, \ell, g)) \ge \min(k, 1 + (k - 1)) = k, \qquad
+  \bfs_r(G(k, \ell, g)) \ge \min(k + 1, 1 + k) = k + 1.
+\]
+Combining this with Lemmas~\ref{lem:sep-struct} and~\ref{lem:sep-layer} for $k' = \max(k, 2) \ge 2$ proves~(a) (and note $\bfss_r \ge k' \ge k$, $\bfs_r \ge k' + 1 \ge k + 1$).
+
+For~(b), the positive thresholds follow from Lemma~\ref{lem:thresholds}, the $\lays_1 = 1$ witness from Lemma~\ref{lem:splitcocktail}(b), and the $\lays_2 = 1$ witness from Lemma~\ref{lem:p3blowup}(b). For $\lay_1 = 3$, take $G = G(k, 2, g)$ with $k \ge 2, g \ge 2$: since $\chi(G) = 3$, Proposition~\ref{prop:basics}(f) gives $\lay_1(G) \le 3$; we cannot have $\lay_1(G) \le 2$, since Lemma~\ref{lem:thresholds}(b) would then force $\bfs_1(G) \le 2$, contradicting $\bfs_1(G) \ge k + 1 \ge 3$. (Reusing $\ell = 2$ here matches the Lean implementation.)
+\end{proof}
+
+\begin{theorem}[Resolution of the chromatic number row of Table~2]\label{thm:main2}
+Every graph $G$ with $\chi(G) \le 2$ satisfies $\bfss_1(G) \le 1$ and $\bfs_1(G) \le 2$. Conversely, for every $c \ge 3$ and every $k \ge 1$, there exists a finite graph $G$ with exact chromatic number $\chi(G) = c$, $\bfss_1(G) \ge k$, and $\bfs_1(G) \ge k + 1$. Thus both ``\texttt{?}'' entries in the $\chi$ row of~\cite[Table~2]{IKLMMNSW26} are unbounded for all $\chi \ge 3$.
+\end{theorem}
+
+\begin{proof}
+The $\chi \le 2$ bound is Proposition~\ref{prop:basics}(e). For $c \ge 3$ and $k \ge 1$, set $G_0 \coloneqq G(\max(k, 2), 2, 2)$ and let $G \coloneqq G_0 \sqcup K_c$ (for $c = 3$, $G_0$ alone also suffices). Since $\chi(G_0) = 3 \le c$ and $\chi(K_c) = c$, $G$ has exact chromatic number $\chi(G) = \max(3, c) = c$. Because $G_0$ is a connected component of $G$, $\bfss_1(G) \ge \bfss_1(G_0) \ge \max(k, 2) \ge k$ and $\bfs_1(G) \ge \bfs_1(G_0) \ge \max(k, 2) + 1 \ge k + 1$.
+\end{proof}
+
+% =====================================================================
+\section{Odd-Minor, Minor, Treewidth, and Planar Maxima}\label{sec:odd}
+% =====================================================================
+
+In this section we resolve both ``\texttt{?}'' entries in the odd-$K_t$-minor-free row of~\cite[Table~2]{IKLMMNSW26} and sharpen the rows for odd-$K_t$-minor-free $\lay_1$, $K_t$-minor-free $\bfss_1$, treewidth-$k$ $\bfss_1$, pathwidth-$k$ $\bfss_1$, and planar $\bfss_1$ (formalized in \texttt{IteratedLayering\allowbreak PlanarWitnesses.lean} and \texttt{IteratedLayering\allowbreak OddMinors.lean}).
+
+\subsection{Upper Bounds via Red-Dominating Models \texorpdfstring{(Crediting~\cite{KWY26})}{(Crediting [KWY26])}}
+
+In the context of dominating $K_t$-models~\cite{IW25} and odd-minor chromatic theory~\cite{Steiner22,KSSW25}, we explicitly credit Kawarabayashi, Wood, and Yip~\cite{KWY26} (\texttt{arXiv:2611.11205v2}, November~2026) for all three upper-bound ingredients in this subsection: (i)~the definition of red-dominating clique models $\hadrd(G)$ (\cite[\S5]{KWY26}) and the parity-$2$-colored BFS spanning-tree lifting lemma (\cite[\S5, Proposition~22]{KWY26}, adapting Wagner~\cite{Wagner64}); (ii)~the alternating odd-cycle characterization of $\hadrd(G) \le 2$ (\cite[footnote~4]{KWY26}); and (iii)~singleton-color alignment in odd clique models (\cite[footnotes~3 and~5]{KWY26}). For completeness and one-to-one correspondence with Lean, we present self-contained proofs of all three.
+
+\begin{lemma}[Base cases $t = 2, 3$; cf.~{\cite[footnote~4]{KWY26}}]\label{lem:reddom-base}
+Let $G = (V, E)$ be a finite simple graph.
+\begin{enumerate}[label=(\alph*),leftmargin=2em,itemsep=1pt]
+  \item $G$ has no red-dominating $K_2$-model if and only if $G$ is edgeless.
+  \item $G$ has no red-dominating $K_3$-model if and only if $G$ is bipartite.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For~(a), an edge $uv$ yields singleton red branch trees $T_1 = \{u\}$, $T_2 = \{v\}$; conversely any red-dominating $K_2$-model has an edge between $T_1$ and $T_2$.
+
+For~(b), if $G$ is bipartite with proper $2$-coloring $c : V \to \{0, 1\}$, suppose $(T_1, T_2, T_3, \sigma)$ were an odd $K_3$-model. Because each $T_\alpha$ is a connected tree and both $c$ and $\sigma$ alternate along every edge of $T_\alpha$, each $T_\alpha$ has a constant parity offset $\varepsilon_\alpha \in \{0, 1\}$ with $\sigma(x) \equiv c(x) + \varepsilon_\alpha \pmod 2$ for all $x \in V(T_\alpha)$. By pigeonhole, two distinct indices $\alpha \neq \beta$ satisfy $\varepsilon_\alpha = \varepsilon_\beta$. Any linking edge $uv$ between $T_\alpha$ and $T_\beta$ has $c(u) \neq c(v)$, hence $\sigma(u) \neq \sigma(v)$, contradicting monochromaticity.
+
+Conversely, if $G$ is not bipartite, choose an odd closed walk of minimum length, which is a simple odd cycle $v_0, v_1, \dots, v_{2q}, v_0$ ($q \ge 1$). Set $T_1$ to be the path $v_0 - v_1 - \dots - v_{2q-2}$ ($2q - 1$ vertices), $T_2 \coloneqq \{v_{2q-1}\}$, and $T_3 \coloneqq \{v_{2q}\}$. Define $\sigma(v_j) = \mathrm{red}$ for even $j \in \{0, \dots, 2q - 2\}$, $\sigma(v_j) = \mathrm{blue}$ for odd $j \in \{1, \dots, 2q - 3\}$, and $\sigma(v_{2q-1}) = \sigma(v_{2q}) = \mathrm{red}$. Every tree edge of $T_1$ is bichromatic; every $T_\alpha$ contains a red vertex; $v_{2q-2} \in V(T_1)$ is red and adjacent to $v_{2q-1} \in V(T_2)$; $v_0 \in V(T_1)$ is red and adjacent to $v_{2q} \in V(T_3)$; and $v_{2q-1} \in V(T_2)$ is red and adjacent to $v_{2q} \in V(T_3)$. Thus $(T_1, T_2, T_3, \sigma)$ is a red-dominating $K_3$-model.
+\end{proof}
+
+\begin{lemma}[BFS layer lifting~{\cite[\S5, Prop.~22]{KWY26}} and singleton alignment~{\cite[fns.~3, 5]{KWY26}}]\label{lem:kwy-lift}
+Let $G = (V, E)$ be connected, let $r \in V$, and let $L_i = \{v \in V : \dist_G(r, v) = i\}$ be the $i$-th BFS layer ($i \ge 1$).
+\begin{enumerate}[label=(\alph*),leftmargin=2em,itemsep=1pt]
+  \item If $G[L_i]$ contains a red-dominating $K_t$-model ($t \ge 1$), then $G$ contains a red-dominating $K_{t+1}$-model.
+  \item \emph{(Direct odd-model variant)} In any odd $K_t$-model $(T_1, \dots, T_t, \sigma)$, all singleton branch trees ($|V(T_\alpha)| = 1$) already share a single color, and globally negating $\sigma$ if that color is blue ensures every singleton (and hence every branch tree) contains a red vertex; consequently, if $G[L_i]$ contains an odd $K_t$-model, then $G$ contains an odd $K_{t+1}$-model.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Let $U \coloneqq L_0 \cup L_1 \cup \dots \cup L_{i-1}$ (nonempty since $r \in L_0$, and disjoint from $L_i$). For each $x \in U \setminus \{r\}$, pick a BFS parent $p(x) \in U$ adjacent to $x$ with $\dist_G(r, p(x)) = \dist_G(r, x) - 1$. The edges $\{xp(x) : x \in U \setminus \{r\}\}$ form a spanning tree $T_0$ of $G[U]$. Color $U$ by
+\[
+  \sigma_0(x) \coloneqq \begin{cases} \mathrm{red} & \text{if } i - 1 - \dist_G(r, x) \text{ is even,} \\ \mathrm{blue} & \text{if } i - 1 - \dist_G(r, x) \text{ is odd.} \end{cases}
+\]
+Every edge of $T_0$ joins consecutive layers and is therefore bichromatic, and every vertex $y \in L_{i-1}$ receives color $\mathrm{red}$. Furthermore, every vertex $v \in L_i$ has at least one neighbor $y \in L_{i-1} \subseteq V(T_0)$, which is red.
+
+For~(a), prepend $T_0$ to a red-dominating $K_t$-model $(T_1, \dots, T_t, \sigma)$ in $G[L_i]$, using $\sigma_0$ on $U$ and $\sigma$ on $V \setminus U$. Since $T_0$ dominates every vertex of every $T_\beta$ ($\beta \ge 1$) via a red vertex in $L_{i-1}$ and contains a red vertex (indeed $L_{i-1} \neq \emptyset$ as $L_i \neq \emptyset$), $(T_0, T_1, \dots, T_t)$ is a red-dominating $K_{t+1}$-model in $G$.
+
+For~(b), in an odd $K_t$-model $(T_1, \dots, T_t, \sigma)$ inside $G[L_i]$, any two singleton branch trees $\{u\}$ and $\{v\}$ must be joined by a monochromatic linking edge, so all singleton branch trees already share a common color $c^* \in \{\mathrm{red}, \mathrm{blue}\}$. If $c^* = \mathrm{blue}$, globally negate $\sigma \mapsto \neg\sigma$ (preserving tree-edge bichromaticity and linking-edge monochromaticity) so every singleton branch tree is red; every non-singleton branch tree contains at least one tree edge and hence already contains a red vertex. Thus every $T_\beta$ ($\beta \ge 1$) contains a red vertex $v_\beta \in L_i$, which has a red neighbor $y_\beta \in L_{i-1} \subseteq V(T_0)$, yielding a monochromatic linking edge between $T_0$ and $T_\beta$.
+\end{proof}
+
+\begin{proposition}[Universal red-dominating upper bound]\label{prop:reddom-ub}
+For every integer $t \ge 2$ and every finite simple graph $G$ with no red-dominating $K_t$-model (in particular, every odd-$K_t$-minor-free or $K_t$-minor-free graph),
+\[
+  \bfss_1(G) \le t - 2 \qquad\text{and}\qquad \lay_1(G) \le \bfs_1(G) \le t - 1.
+\]
+\end{proposition}
+
+\begin{proof}
+We induct on $t \ge 2$ over all induced subgraphs $G[S]$ (since red-dominating models are preserved under taking induced subgraphs).
+\begin{itemize}[leftmargin=1.8em,itemsep=1pt]
+  \item $t = 2$: By Lemma~\ref{lem:reddom-base}(a), $G[S]$ is edgeless, so $\bfss_1(G[S]) = 0 = t - 2$ and $\bfs_1(G[S]) \le 1 = t - 1$.
+  \item $t = 3$: By Lemma~\ref{lem:reddom-base}(b), $G[S]$ is bipartite, so $\bfss_1(G[S]) \le 1 = t - 2$ and $\bfs_1(G[S]) \le 2 = t - 1$ by Proposition~\ref{prop:basics}(e).
+  \item $t \ge 4$: If $S = \emptyset$, both bounds hold trivially. If $G[S]$ is a clique, then $|S| \le t - 1$ (otherwise singleton red trees form a red-dominating $K_t$-model), so $\bfss_1 = 0 \le t - 2$ and $\bfs_1 = |S| \le t - 1$. Disconnected subgraphs reduce to components. If $G[S]$ is connected and non-complete, fix $r \in S$ and take the proper BFS layering $\lambda_r$ (since $G[S]$ has an edge, every single layer $L_i$ has $|L_i| < |S|$). For $i = 0$, $L_0 = \{r\}$ gives $\bfss_1 = 0 \le t - 3$ and $\bfs_1 = 1 \le t - 2$. For $i \ge 1$, Lemma~\ref{lem:kwy-lift}(a) implies $G[L_i]$ has no red-dominating $K_{t-1}$-model, so by induction $\bfss_1(G[L_i]) \le t - 3$ and $\bfs_1(G[L_i]) \le t - 2$. Thus $\bfss_1(G[S]) \le t - 2$ and $\bfs_1(G[S]) \le t - 1$.
+\end{itemize}
+Finally $\lay_1(G) \le \bfs_1(G) \le t - 1$ by Proposition~\ref{prop:basics}(c).
+\end{proof}
+
+\begin{lemma}[Treewidth excludes $K_{k+2}$-minors via subtree Helly]\label{lem:tw-minor}
+If $\tw(G) \le k$, then $G$ has no $K_{k+2}$-model.
+\end{lemma}
+
+\begin{proof}
+Let $(T, (B_x)_{x \in V(T)})$ be a tree decomposition of $G$ of width at most $k$ ($|B_x| \le k + 1$). Suppose $T_1, \dots, T_{k+2}$ form a $K_{k+2}$-model in $G$. For each $\alpha \in \{1, \dots, k + 2\}$, put $S_\alpha \coloneqq \bigcup_{v \in V(T_\alpha)} \{x \in V(T) : v \in B_x\}$. Because $T_\alpha$ is connected and nonempty, each $S_\alpha$ induces a nonempty connected subtree of $T$. For any $\alpha \neq \beta$, there is an edge $uv \in E(G)$ with $u \in V(T_\alpha), v \in V(T_\beta)$, covered by some bag $B_x$, so $x \in S_\alpha \cap S_\beta$.
+
+We recall the Helly property for pairwise intersecting finite subtrees of a tree $T$ (by induction on $|V(T)|$): if $|V(T)| = 1$ the unique node lies in all $S_\alpha$. For $|V(T)| \ge 2$, let $\ell$ be a leaf of $T$ with unique neighbor $p$. If some $S_\alpha = \{\ell\}$, then since $S_\alpha \cap S_\beta \neq \emptyset$ for all $\beta$, $\ell \in \bigcap_\beta S_\beta$. Otherwise, every $S_\beta' \coloneqq S_\beta \setminus \{\ell\}$ is a nonempty connected subtree of $T - \ell$, and for $\alpha \neq \beta$, if $\ell \in S_\alpha \cap S_\beta$ then since both subtrees are connected and contain a vertex outside $\{\ell\}$, both must contain $p \in S_\alpha' \cap S_\beta'$. By induction $\bigcap_\beta S_\beta' \neq \emptyset$.
+
+Thus there exists $x^* \in \bigcap_{\alpha=1}^{k+2} S_\alpha$. For each $\alpha$, $B_{x^*}$ contains at least one vertex $v_\alpha \in V(T_\alpha)$. Because the branch trees $T_\alpha$ are pairwise vertex-disjoint, $|B_{x^*}| \ge k + 2$, contradicting $|B_{x^*}| \le k + 1$.
+\end{proof}
+
+\subsection{Matching Lower Bounds: Odd-Minor Exclusion, \texorpdfstring{$T_k$}{T\_k}, and Planar Witnesses}
+
+\begin{lemma}[Odd-clique-model closure under hub-block attachment]\label{lem:odd-hub}
+\begin{enumerate}[label=(\alph*),leftmargin=2em,itemsep=1pt]
+  \item \emph{Cut-vertex block lemma:} Let $G$ be a graph, $a \in V(G)$, and $V(G) = A \cup B$ with $A \cap B = \{a\}$ and no edges between $A \setminus \{a\}$ and $B \setminus \{a\}$. If $t \ge 3$ and $G$ has an odd $K_t$-model, then $G[A]$ or $G[B]$ has an odd $K_t$-model.
+  \item \emph{Single-vertex deletion:} If $t \ge 1$ and $G$ has an odd $K_{t+1}$-model, then for any $a \in V(G)$, $G - a$ has an odd $K_t$-model.
+  \item \emph{Hub-block bound:} For $t \ge 3$, $k \ge 1$, $D \ge 1$, if $J$ has no odd $K_t$-model and $H$ has no odd $K_{t-1}$-model, then $J \bowtie_D H$ has no odd $K_t$-model.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For~(a), let $(T_1, \dots, T_t, \sigma)$ be an odd $K_t$-model in $G$. At most one branch tree contains $a$; if a tree $T_\beta$ avoids $a$, connectivity forces $V(T_\beta) \subseteq A \setminus \{a\}$ or $V(T_\beta) \subseteq B \setminus \{a\}$. We cannot have one branch tree inside $A \setminus \{a\}$ and another inside $B \setminus \{a\}$, because there are no edges between them. Without loss of generality every branch tree avoiding $a$ lies inside $A \setminus \{a\}$. If some $T_\alpha$ contains $a$, restrict $T_\alpha$ to $T_\alpha[A \cap V(T_\alpha)]$: every path inside the tree $T_\alpha$ between two vertices of $A$ cannot enter $B \setminus \{a\}$ without visiting $a$ twice, so $T_\alpha[A \cap V(T_\alpha)]$ remains a connected nonempty tree (containing $a$), every remaining tree edge is still bichromatic, and every linking edge between $T_\alpha$ and any $T_\beta \subseteq A \setminus \{a\}$ has both endpoints in $A$. Thus $G[A]$ has an odd $K_t$-model.
+
+For~(b), delete the unique branch tree containing $a$ (if any; otherwise delete $T_{t+1}$). The remaining $t$ branch trees avoid $a$ and form an odd $K_t$-model in $G - a$.
+
+For~(c), induct on the number of attached blocks $B_1, \dots, B_k$ (each sharing only the cut vertex $a_i$ with the rest of the graph). By~(a), any odd $K_t$-model in $J \bowtie_D H$ lies either inside $J$ (contradicting our assumption on $J$) or inside some single block $G[B_i]$. If $t = 3$, the hypothesis that $H$ has no odd $K_2$-model means $H$ is edgeless (Lemma~\ref{lem:reddom-base}(a)), so each block $G[B_i]$ is a subdivided star (a tree, hence bipartite) and therefore admits no odd $K_3$-model by Lemma~\ref{lem:reddom-base}(b). If $t \ge 4$ (so $t - 1 \ge 3$) and $G[B_i]$ had an odd $K_t$-model, applying~(b) at $a_i$ yields an odd $K_{t-1}$-model in $G[B_i \setminus \{a_i\}]$. Because $G[B_i \setminus \{a_i\}]$ is obtained from $H_i \cong H$ by attaching a pendant path of length $D - 1$ at each vertex of $H_i$, iteratively applying~(a) at the unique neighbor $y$ of each degree-$1$ leaf $x$ separates $\{x, y\}$ (only $2 < t - 1$ vertices, unable to contain an odd $K_{t-1}$-model) from the remainder, yielding an odd $K_{t-1}$-model in $H_i \cong H$, a contradiction.
+\end{proof}
+
+\begin{corollary}\label{cor:sep-odd}
+For all $k \ge 1$, $\ell \ge 1$, and $g \ge 2$, the graph $G(k, \ell, g)$ has no odd $K_{k+2}$-model.
+\end{corollary}
+
+\begin{proof}
+Induct on $k$. For $k = 1$, $G(1, \ell, g) = P_3$ is bipartite, so it has no odd $K_3$-model by Lemma~\ref{lem:reddom-base}(b). For $k \ge 2$, $K_{k-1, k}^{(m)}$ is bipartite (Lemma~\ref{lem:subdivbip}(b)), hence has no odd $K_3$-model and a fortiori no odd $K_{k+2}$-model; $G(k - 1, \ell, g)$ has no odd $K_{k+1}$-model by induction. Apply Lemma~\ref{lem:odd-hub}(c).
+\end{proof}
+
+\begin{definition}[Treewidth-$k$ extremal family $T_k$]\label{def:tk}
+Define $T_0 \coloneqq K_1$, $T_1 \coloneqq P_3$, and for $k \ge 2$,
+\[
+  T_k \coloneqq K_k \bowtie_1 T_{k-1}
+\]
+(attaching $k$ disjoint cones over $T_{k-1}$, one at each vertex of $K_k$). Thus $|V(T_0)| = 1$, $|V(T_1)| = 3$, $|V(T_2)| = 8$ ($11$ edges), and $|V(T_3)| = 27$ ($60$ edges).
+\end{definition}
+
+\begin{lemma}[Exact treewidth and $\bfss_1, \bfs_1$ of $T_k$]\label{lem:tk}
+For every $k \ge 0$, $\tw(T_k) \le k$, $T_k$ has no $K_{k+2}$-model, $\bfss_1(T_k) = k$, and $\bfs_1(T_k) = k + 1$.
+\end{lemma}
+
+\begin{proof}
+We first prove $\tw(T_k) \le k$ by induction on $k$. For $k = 0$, a single bag $\{0\}$ of size $1$ suffices. For $k = 1$, $P_3$ has two adjacent bags $\{0, 1\}$ and $\{1, 2\}$ of size $2$. For $k \ge 2$, take a tree decomposition $(F, (B_x)_{x \in V(F)})$ of $T_{k-1}$ with $|B_x| \le k$. Form a new tree with a root node $r$ assigned the hub bag $V(K_k)$ (size $k \le k + 1$), and for each $i \in \{1, \dots, k\}$ attach an edge from $r$ to an arbitrary node of a private copy $F_i$ of $F$, assigning to each $x \in V(F_i)$ the bag $\{a_i\} \cup \{(i, u, 1) : u \in B_x\}$ (size $1 + |B_x| \le k + 1$). Every vertex and edge of $T_k$ is covered (hub edges in $r$, cone edges $a_i (i, u, 1)$ and $H_i$-edges in $F_i$), each $a_i$ appears on $\{r\} \cup V(F_i)$ (connected), and each $(i, u, 1)$ appears on a connected subtree inside $F_i$. Thus $\tw(T_k) \le k$.
+
+By Lemma~\ref{lem:tw-minor}, $T_k$ has no $K_{k+2}$-model, so Proposition~\ref{prop:reddom-ub} (with $t = k + 2$) gives $\bfss_1(T_k) \le k$ and $\bfs_1(T_k) \le k + 1$. For the matching lower bounds, induct on $k$: $T_0 = K_1$ has $\bfss_1 = 0, \bfs_1 = 1$; $T_1 = P_3$ is connected and non-complete, so $\bfss_1 \ge 1, \bfs_1 \ge 2$; for $k \ge 2$, $K_k$ is $k$-robust and $T_{k-1}$ is connected and non-complete, so Theorem~\ref{thm:hub} yields $\bfss_1(T_k) \ge \min(k, 1 + (k - 1)) = k$ and $\bfs_1(T_k) \ge \min(k + 1, 1 + k) = k + 1$.
+\end{proof}
+
+\begin{proposition}[Two straight-line planar witnesses with $\bfss_1 = 3, \bfs_1 = 4$]\label{prop:planar-witness}
+\begin{enumerate}[label=(\alph*),leftmargin=2em,itemsep=1pt]
+  \item $T_3$ ($27$ vertices, $60$ edges, $\tw(T_3) \le 3$) admits a straight-line planar embedding on $\Z^2$ (given explicitly in Appendix~\ref{app:coords}) and satisfies $\bfss_1(T_3) = 3$ and $\bfs_1(T_3) = 4$.
+  \item The \emph{Kleetope of the octahedron} $\mathrm{Kleetope}(\mathrm{oct})$ ($14$ vertices, $36$ edges, maximal planar triangulation obtained by placing one degree-$3$ vertex inside each of the $8$ triangular faces of the octahedron $K_{2,2,2}$) admits a straight-line planar embedding on $\Z^2$ (Appendix~\ref{app:coords}) and satisfies $\bfss_1 = 3$ and $\bfs_1 = 4$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+For both graphs, exact integer straight-line planarity (Definition~\ref{def:planar}, including injectivity, non-incident vertex exclusion, incident-edge non-overlap, and disjoint-edge non-crossing) is verified directly by the choice-free Boolean checker \texttt{checkPlanarEdgesB} in \texttt{IteratedLayering\allowbreak PlanarWitnesses.lean} (proved sound in \texttt{isStraightLinePlanar\_of\_check}) and independently confirmed by exact integer arithmetic in \texttt{verify/verify\_certs.py} (check \texttt{C7}).
+
+For $T_3$, $\bfss_1(T_3) = 3$ and $\bfs_1(T_3) = 4$ follow from Lemma~\ref{lem:tk} (via an explicit isomorphism between $T_3$ and the $27$-vertex graph \texttt{t3FinGraph}).
+
+For $K = \mathrm{Kleetope}(\mathrm{oct})$ on vertices $\{0, \dots, 13\}$ (with octahedron $\{0, \dots, 5\}$, antipodal pairs $\{0, 1\}, \{2, 3\}, \{4, 5\}$, and $8$ face vertices $\{6, \dots, 13\}$):
+\begin{itemize}[leftmargin=1.8em,itemsep=1pt]
+  \item \emph{Upper bound:} Take BFS from vertex $0$: $L_0 = \{0\}$ ($K_1$), $L_1 = \{2, 3, 4, 5, 6, 7, 8, 9\}$ (the intact $4$-cycle $2{-}4{-}3{-}5{-}2$ together with degree-$2$ face vertices $6, 7, 8, 9$ each forming a triangle over one of its four edges), and $L_2 = \{1, 10, 11, 12, 13\}$ (a star $K_{1,4}$ centered at $1$, bipartite, so $\bfss_1 \le 1, \bfs_1 \le 2$). Inside $L_1$, taking BFS from vertex $2$ produces layers $\{2\}$ ($K_1$), $\{4, 5, 6, 7\}$ (two disjoint edges $4{-}6$ and $5{-}7$, bipartite), and $\{3, 8, 9\}$ (the path $8{-}3{-}9$, bipartite), so $\bfss_1(K[L_1]) \le 2$ and $\bfs_1(K[L_1]) \le 3$ (verified via bitmask certificates $[1, 1020, 15362]$ and $[4, 240, 776]$ in \texttt{ko\_bfs\_upper}). Thus $\bfss_1(K) \le 3$ and $\bfs_1(K) \le 4$.
+  \item \emph{Lower bound ($\bfss_1(K) \ge 3$ and $\bfs_1(K) \ge 4$):} We verify $\bfss_1(K) \not\le 2$ and $\bfs_1(K) \not\le 3$ exhaustively over all first-step moves: for every vertex $r \in \{0, \dots, 13\}$, deleting $r$ leaves a connected non-complete graph $K - r$ satisfying $\bfss_1(K - r) \ge 2$ and $\bfs_1(K - r) \ge 3$, and taking BFS from $r$ produces a layer $L_1(r)$ (if $r \in \{0,\dots,5\}$) or $L_2(r)$ (if $r \in \{6,\dots,13\}$) containing a connected component $C$ that fails $\bfss_1 \le 1$ and $\bfs_1 \le 2$ (specifically, for every second-step vertex deletion $x \in C$ or BFS root $x \in C$, some resulting component or single layer contains an induced $P_3$, certifying $\bfss_1 \ge 1$ and $\bfs_1 \ge 2$). This finite certificate is verified directly inside the Lean kernel without \texttt{native\_decide} (\texttt{koLevel2CertB}, \texttt{ko\_bfs\_lower}). \qedhere
+\end{itemize}
+\end{proof}
+
+\subsection{Main Theorem 3 and Pathwidth Corollary}
+
+\begin{theorem}[Odd-minor, minor, treewidth, and planar maxima]\label{thm:main3}
+Combining the upper bound of Proposition~\ref{prop:reddom-ub} (crediting~\cite[\S5, Prop.~22, fns.~3--5]{KWY26}) with Corollary~\ref{cor:sep-odd}, Lemma~\ref{lem:tk}, and Proposition~\ref{prop:planar-witness}:
+\begin{enumerate}[label=(\alph*),leftmargin=2em,itemsep=1pt]
+  \item \emph{Odd-$K_t$-minor-free graphs:} For every $t \ge 3$, $\max \bfss_1(G) = t - 2$ (attained with girth $\ge 2g + 1$ and $2$-degeneracy by $G(t - 2, 2, g)$), and for every $t \ge 2$, $\max \bfs_1(G) = \max \lay_1(G) = t - 1$ (attained by $K_{t-1}$, and for $t \ge 3$ also by $G(t - 2, 2, g)$ for $\bfs_1$). For $t = 2$, $\max \bfss_1(G) = 0$.
+  \item \emph{$K_t$-minor-free graphs:} For every $t \ge 2$, $\max \bfss_1(G) = t - 2$ (attained by $T_{t-2}$).
+  \item \emph{Treewidth $k$:} For every $k \ge 0$, $\max_{\tw(G) \le k} \bfss_1(G) = k$ and $\max_{\tw(G) \le k} \bfs_1(G) = k + 1$ (attained by $T_k$).
+  \item \emph{$K_5$-minor-free and planar graphs:} Every $K_5$-minor-free graph satisfies $\bfss_1(G) \le 3$ and $\bfs_1(G) \le 4$. By Wagner's theorem~\cite{Wagner37} (every planar graph is $K_5$-minor-free; see Section~\ref{sec:prose-only}), every planar graph satisfies $\bfss_1(G) \le 3$ and $\bfs_1(G) \le 4$, and both maxima are achieved by the straight-line planar graphs $T_3$ ($27$ vertices) and $\mathrm{Kleetope}(\mathrm{oct})$ ($14$ vertices).
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+All upper bounds follow from Proposition~\ref{prop:reddom-ub} and Lemma~\ref{lem:tw-minor}. For the lower bounds: in~(a), $G(t - 2, 2, g)$ ($t \ge 3$) has no odd $K_t$-model by Corollary~\ref{cor:sep-odd}, is $2$-degenerate of girth $\ge 2g + 1$ by Lemma~\ref{lem:sep-struct}, and has $\bfss_1 \ge t - 2$, $\bfs_1 \ge t - 1$ by Theorem~\ref{thm:main1}; $K_{t-1}$ ($t \ge 2$) has $t - 1 < t$ vertices (hence no odd $K_t$-model) and $\lay_1(K_{t-1}) = \bfs_1(K_{t-1}) = t - 1$. Items~(b) and~(c) follow directly from Lemma~\ref{lem:tk}. Item~(d) applies Proposition~\ref{prop:reddom-ub} at $t = 5$ together with Proposition~\ref{prop:planar-witness} (and classical Wagner's theorem for $\text{planar} \subseteq K_5\text{-minor-free}$).
+\end{proof}
+
+\begin{corollary}[Pathwidth upper bound; prose-only consequence]\label{cor:pw}
+Every graph $G$ of pathwidth at most $k$ satisfies $\bfss_1(G) \le k$ (improving $\le k + 1$ in~\cite[Table~2]{IKLMMNSW26}). This is tight for $k \in \{0, 1, 2\}$.
+\end{corollary}
+
+\begin{proof}
+Since $\tw(G) \le \pw(G) \le k$, Theorem~\ref{thm:main3}(c) yields $\bfss_1(G) \le k$. Tightness for $k = 0$ and $k = 1$ holds via $T_0 = K_1$ and $T_1 = P_3$. For $k = 2$, $T_2$ ($8$ vertices: hub edge $a_1 a_2$ with two attached cones over $P_3$, say $u_1{-}u_2{-}u_3$ at $a_1$ and $v_1{-}v_2{-}v_3$ at $a_2$) admits the width-$2$ path decomposition
+\[
+  \{a_1, u_1, u_2\} - \{a_1, u_2, u_3\} - \{a_1, a_2\} - \{a_2, v_1, v_2\} - \{a_2, v_2, v_3\},
+\]
+so $\pw(T_2) \le 2$ and $\bfss_1(T_2) = 2$ by Lemma~\ref{lem:tk}.
+\end{proof}
+
+% =====================================================================
+\section{Exact Edge-Density Supremum for \texorpdfstring{$\lay_2$}{lay\_2} and Companion Bounds}\label{sec:density}
+% =====================================================================
+
+In Section~3.5 of~\cite{IKLMMNSW26}, Lemma~3.16 established $|E(G)| \le 2^{\lay_2(G)}|V(G)|$ and explicitly asked: \emph{``It is open whether the exponential dependence on $\lay_2(G)$ in Lemma~3.16 is necessary.''} We prove that it is necessary and determine the exact edge-density supremum $2^{k-2}$, alongside sharp tightenings of~\cite[Lemma~3.17]{IKLMMNSW26} and~\cite[Lemma~6.3]{IKLMMNSW26} (formalized in \texttt{IteratedLayering\allowbreak DensityAndExtremal.lean}).
+
+\begin{lemma}[Window edge- and vertex-counting inequalities]\label{lem:win-count}
+Let $G = (V, E)$, $S \subseteq V$ nonempty, and let $\lambda : V \to \N$ be a layering of $G[S]$. Put $i_0 \coloneqq \min_{v \in S} \lambda(v)$, $M \coloneqq \max_{v \in S} \lambda(v)$, $V_{i_0} \coloneqq \{v \in S : \lambda(v) = i_0\} \neq \emptyset$, $W_i \coloneqq W_i(S, \lambda, 2)$, and $e(T) \coloneqq 2|E(G[T])|$ for the number of ordered adjacent pairs in $T$. Then:
+\begin{enumerate}[label=(\alph*),leftmargin=2em,itemsep=1pt]
+  \item $e(S) \le \sum_{i=i_0}^{M} e(W_i)$.
+  \item $\sum_{i=i_0}^{M} |W_i| \le 2|S| - |V_{i_0}| < 2|S|$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For~(a), every ordered adjacent pair $(u, v)$ in $S$ satisfies $|\lambda(u) - \lambda(v)| \le 1$, so setting $i = \min(\lambda(u), \lambda(v)) \in \{i_0, \dots, M\}$ ensures $u, v \in W_i$.
+For~(b), each vertex $v \in S$ with $\lambda(v) = j \in \{i_0, \dots, M\}$ belongs to $W_i$ ($i_0 \le i \le M$) only when $i \in \{j - 1, j\} \cap \{i_0, \dots, M\}$. Thus every vertex of $V_{i_0}$ belongs to \emph{only one} window ($W_{i_0}$), whereas every vertex of $S \setminus V_{i_0}$ belongs to at most two windows ($W_{j-1}$ and $W_j$). Since $V_{i_0} \neq \emptyset$, summing indicator functions yields $\sum_{i=i_0}^M |W_i| \le 2|S| - |V_{i_0}| < 2|S|$.
+\end{proof}
+
+\begin{remark}\label{rem:win-shift}
+Note that in \texttt{IteratedLayering\allowbreak DensityAndExtremal.lean} (\texttt{sum\_window\_\allowbreak card\_lt\_twice}), the sum is taken over $i \in \{i_0, \dots, M\}$ exactly as in the proof above (so $V_{i_0}$ is non-empty and counted strictly once even when $i_0 > 0$).
+\end{remark}
+
+\begin{theorem}[Strict edge-density upper bounds]\label{thm:density-ub}
+Let $G = (V, E)$ be a finite simple graph with $|V| \ge 1$.
+\begin{enumerate}[label=(\alph*),leftmargin=2em,itemsep=1pt]
+  \item \emph{$\lay_2$ bound (sharpening~\cite[Lemma~3.16]{IKLMMNSW26}):} If $\lay_2(G) \le 1$, then $|E(G)| = 0$. If $\lay_2(G) \le k$ with $k \ge 2$, then
+  \[
+    |E(G)| < 2^{k - 2}|V(G)| \qquad \text{(equivalently, } 2|E(G)| < 2^{k - 1}|V(G)|\text{).}
+  \]
+  \item \emph{General-$\omega$ $\lays_2$ bound (sharpening~\cite[Lemma~3.17]{IKLMMNSW26}):} If $\omega(G) \le \omega$ and $\lays_2(G) \le k$ ($k \ge 0$), then
+  \[
+    2|E(G)| < 2^k \omega |V(G)| \qquad \text{(hence } |E(G)| < 2^{k-1}\omega|V(G)| \text{ for } k \ge 1\text{).}
+  \]
+  \item \emph{Triangle-free $\lays_2$ bound:} If $G$ is triangle-free and $\lays_2(G) \le k$ with $k \ge 1$, then
+  \[
+    |E(G)| < 2^{k - 1}|V(G)| \qquad \text{(equivalently, } 2|E(G)| < 2^k |V(G)|\text{).}
+  \]
+\end{enumerate}
+\end{theorem}
+
+\noindent\textit{Proof idea.}
+All three bounds induct on the derivation of $f(G[S]) \le k$ using directed edges $e(S) = 2|E(G[S])|$. Disconnected subgraphs sum componentwise; $2$-layer layering steps double the coefficient via Lemma~\ref{lem:win-count} ($e(S) \le \sum_{i=i_0}^M e(W_i)$ and $\sum |W_i| < 2|S|$); deletion steps add at most $2(|S| - 1)$ directed edges. For~(c), the base case $k = 1$ needs extra care: in a deletion step, triangle-freeness stops the deleted vertex $r$ from seeing both endpoints of any $K_2$ component of $G[S \setminus \{r\}]$, while in a layering step the strict deficit $-|V_{i_0}|$ in Lemma~\ref{lem:win-count}(b) yields $e(S) < 2|S|$.
+
+\begin{proof}
+We write $e(S) = 2|E(G[S])|$ and induct on the derivation of \texttt{ParamLe} on $S \subseteq V$.
+
+\emph{Proof of~(a).} For $k = 0$, $S = \emptyset$. For $k = 1$, every component of $G[S]$ is a clique of size $\le 1$, so $e(S) = 0$. Now suppose $k \ge 2$ and $S \neq \emptyset$:
+\begin{itemize}[leftmargin=1.8em,itemsep=1pt]
+  \item \emph{Clique:} $|S| \le k$. Note $s - 1 < 2^{k-1}$ for all $1 \le s \le k$ when $k \ge 2$ (by induction: $k = 2 \implies 1 < 2$, and $k < 2^k$). Hence $e(S) = |S|(|S| - 1) < 2^{k-1}|S|$.
+  \item \emph{Disconnected:} Summing $e(C) < 2^{k-1}|C|$ over the nonempty components $C$ of $G[S]$ yields $e(S) < 2^{k-1}|S|$.
+  \item \emph{Deletion ($r \in S$, $\lay_2(G[S \setminus \{r\}]) \le k - 1$):} We have $e(S) \le e(S \setminus \{r\}) + 2(|S| - 1)$ and $|S| \ge 3$ (non-complete). If $k = 2$, then $e(S \setminus \{r\}) = 0$, so $e(S) \le 2(|S| - 1) < 2|S| = 2^{2-1}|S|$. If $k \ge 3$, then $e(S \setminus \{r\}) < 2^{k-2}(|S| - 1)$ and $2 \le 2^{k-2}$, so $e(S) < 2 \cdot 2^{k-2}(|S| - 1) < 2^{k-1}|S|$.
+  \item \emph{Layering ($\lay_2(G[W_i]) \le k - 1$ for all $i$):} If $k = 2$, every $e(W_i) = 0$, so $e(S) = 0 < 2|S|$. If $k \ge 3$, Lemma~\ref{lem:win-count} gives
+  \[
+    e(S) \le \sum_{i=i_0}^{M} e(W_i) \le \sum_{i=i_0}^{M} 2^{k-2}|W_i| < 2^{k-2} \cdot 2|S| = 2^{k-1}|S|.
+  \]
+\end{itemize}
+
+\emph{Proof of~(b).} For $S \neq \emptyset$ we have $\omega \ge 1$ (since $K_1$ is a clique).
+\begin{itemize}[leftmargin=1.8em,itemsep=1pt]
+  \item \emph{Clique:} $|S| \le \omega$, so $e(S) = |S|(|S| - 1) < \omega |S| \le 2^k \omega |S|$.
+  \item \emph{Disconnected:} Sum the strict inequality over nonempty components.
+  \item \emph{Deletion ($k \ge 1$, $G[S]$ connected non-complete):} Since $G[S]$ has an edge, $\omega \ge 2$, so $2 \le \omega \le 2^{k-1}\omega$. Thus
+  \[
+    e(S) \le e(S \setminus \{r\}) + 2(|S| - 1) < 2^{k-1}\omega(|S| - 1) + 2^{k-1}\omega(|S| - 1) = 2^k \omega (|S| - 1) < 2^k \omega |S|.
+  \]
+  \item \emph{Layering ($k \ge 1$):} By Lemma~\ref{lem:win-count}, $e(S) \le \sum_{i=i_0}^M e(W_i) \le \sum_{i=i_0}^M 2^{k-1}\omega |W_i| < 2^k \omega |S|$.
+\end{itemize}
+
+\emph{Proof of~(c).} First observe that if $G$ is triangle-free and $\lays_2(G[T]) = 0$, every component of $G[T]$ is a clique of size at most $2$, hence $e(T) \le |T|$ (each $K_1$ has $0 \le 1$, each $K_2$ has $2 \le 2$). Now assume $S \neq \emptyset$ and $k \ge 1$:
+\begin{itemize}[leftmargin=1.8em,itemsep=1pt]
+  \item \emph{Clique:} $|S| \le 2$, so $e(S) \le |S| < 2|S| \le 2^k|S|$.
+  \item \emph{Disconnected:} Sum over nonempty components.
+  \item \emph{Deletion ($r \in S$, $\lays_2(G[S \setminus \{r\}]) \le k - 1$):}
+  \begin{itemize}[leftmargin=1.2em,itemsep=0pt]
+    \item If $k = 1$, every component $C$ of $G[S \setminus \{r\}]$ is a $K_1$ or $K_2$. Because $G$ is triangle-free, $r$ is adjacent to \emph{at most one} vertex in every $K_2$ component $C$ (and trivially at most one vertex in every $K_1$ component). Thus each $C$ contributes $e(C) + 2|N(r) \cap C| \le 2|C|$ directed edges ($0 + 2 \le 2$ for $K_1$; $2 + 2 \le 4$ for $K_2$). Summing over $C$ yields $e(S) \le 2(|S| - 1) < 2|S|$.
+    \item If $k \ge 2$, then $2 \le 2^{k-1}$, so $e(S) \le e(S \setminus \{r\}) + 2(|S| - 1) < 2^{k-1}(|S| - 1) + 2^{k-1}(|S| - 1) < 2^k |S|$.
+  \end{itemize}
+  \item \emph{Layering ($\lays_2(G[W_i]) \le k - 1$ for all $i$):} For $k = 1$, $e(W_i) \le |W_i| = 2^0|W_i|$; for $k \ge 2$, $e(W_i) \le 2^{k-1}|W_i|$ by induction. In both cases Lemma~\ref{lem:win-count} gives
+  \[
+    e(S) \le \sum_{i=i_0}^{M} e(W_i) \le 2^{k-1} \sum_{i=i_0}^{M} |W_i| < 2^{k-1} \cdot 2|S| = 2^k |S|. \qedhere
+  \]
+\end{itemize}
+\end{proof}
+
+\begin{lemma}[Complete bipartite halving layering and exact $\bfss_2(K_{a,b})$]\label{lem:kab}
+Let $K_{a,b}$ be the complete bipartite graph with parts $A$ ($|A| = a$) and $B$ ($|B| = b$).
+\begin{enumerate}[label=(\alph*),leftmargin=2em,itemsep=1pt]
+  \item \emph{Recursive halving upper bound:} For every $m \ge 0$ and every $S \subseteq V(K_{a,b})$ with $|S \cap A| \le 2^m$, we have $\lays_2(K_{a,b}[S]) \le m + 1$ and $\lay_2(K_{a,b}[S]) \le m + 2$.
+  \item \emph{Exact $\lay_2$ and $\lays_2$:} For all $k \ge 2$ and $N \ge 1$, $\lay_2(K_{2^{k-2}, N}) \le k$, with equality $\lay_2(K_{2^{k-2}, N}) = k$ whenever $N \ge 2^{k-2}$. For all $m \ge 1$ and $N \ge 2^m$, $\lays_2(K_{2^m, N}) = m + 1$.
+  \item \emph{Exact $\bfss_2$:} For all $a, b \ge 1$,
+  \[
+    \bfss_2(K_{a,b}) = \begin{cases} 0 & \text{if } a = b = 1, \\ \min(a, b) & \text{if } \max(a, b) \ge 2. \end{cases}
+  \]
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For~(a), induct on $m$. When $m = 0$, $|S \cap A| \le 1$, so $K_{a,b}[S]$ is edgeless or a star (possibly with isolated vertices)---in either case a forest, so $\lays_2 \le 1$ (delete the unique vertex of $S \cap A$, leaving an edgeless graph) and $\lay_2 \le 2$. For $m \ge 1$, if $K_{a,b}[S]$ is empty, a clique ($|S| \le 2$), or disconnected, the claim holds easily. Otherwise $S \cap A$ and $S \cap B$ are nonempty. If $|S \cap A| \le 2^{m-1}$, apply the induction hypothesis directly. Otherwise partition $S \cap A = A_1 \sqcup A_2$ with $|A_1| = \lfloor |S \cap A|/2 \rfloor \le 2^{m-1}$ and $|A_2| = \lceil |S \cap A|/2 \rceil \le 2^{m-1}$ (both nonempty since $|S \cap A| \ge 2$). Define $\lambda(A_1) = 0$, $\lambda(S \cap B) = 1$, $\lambda(A_2) = 2$. Every edge crosses between $S \cap A$ and $S \cap B$, so $|\Delta\lambda| = 1$. Every $2$-layer window misses either $A_2$ or $A_1$ (hence is proper) and contains at most $2^{m-1}$ vertices from $A$ ($W_0 = A_1 \cup (S \cap B)$, $W_1 = (S \cap B) \cup A_2$, $W_2 = A_2$). Applying the induction hypothesis to every window adds $+1$, giving $\lays_2 \le m + 1$ and $\lay_2 \le m + 2$.
+
+For~(b), apply~(a) with $m = k - 2$ to get $\lay_2(K_{2^{k-2}, N}) \le k$. When $N \ge 2^{k-2}$, if $k = 2$ then $K_{1,N}$ has an edge so $\lay_2 \ge 2$; if $k \ge 3$ and $\lay_2(K_{2^{k-2}, N}) \le k - 1$, Theorem~\ref{thm:density-ub}(a) would give
+\[
+  2^{k-2} N = |E(K_{2^{k-2}, N})| < 2^{k-3}(2^{k-2} + N),
+\]
+contradicting $2^{k-3} N \ge 2^{k-3} \cdot 2^{k-2}$. Similarly, for $m \ge 1$ and $N \ge 2^m$, (a) gives $\lays_2(K_{2^m, N}) \le m + 1$, whereas $\lays_2 \le m$ would violate Theorem~\ref{thm:density-ub}(c): $2^m N < 2^{m-1}(2^m + N) \iff N < 2^m$.
+
+For~(c), we induct on $p + q$ over all induced subgraphs $K_{p,q}$ ($p, q \ge 0$), writing $h(p, q) = 0$ if $p = 0 \lor q = 0 \lor (p = q = 1)$, and $\min(p, q)$ otherwise. The base cases are cliques/edgeless graphs. Assume $p, q \ge 1$ and $\max(p, q) \ge 2$, so $K_{p,q}$ is connected and non-complete. Deleting a vertex yields $\min(1 + h(p-1, q), 1 + h(p, q-1)) = \min(p, q)$ (checking $p = 1, q \ge 2 \implies 1 + h(0, q) = 1$; $p = q = 2 \implies 1 + h(1, 2) = 2$; $p \ge 2, q \ge 3 \implies 1 + (p - 1) = p$). For any BFS layering from $r \in A$: $V_0 = \{r\}$, $V_1 = B$, and $V_2 = A \setminus \{r\}$. If $p = 1$, then $V_2 = \emptyset$ so $W_0 = V$ (not proper for $\ell = 2$). If $p \ge 2$, the window $W_1 = V_1 \cup V_2$ induces $K_{p-1, q}$, contributing at least $1 + h(p - 1, q) \ge \min(p, q)$ (equality at $p = 2, q = 1$: $1 + 0 = 1$; at $p \ge 2, q \ge 2$: $1 + \min(p-1, q) \ge \min(p, q)$). By symmetry the same holds for $r \in B$.
+\end{proof}
+
+\begin{theorem}[Exact edge-density supremum for $\lay_2$; answering~\cite{IKLMMNSW26} \S3.5]\label{thm:main4}
+For every integer $k \ge 2$, let
+\[
+  \mathcal{D}_{\le k} \coloneqq \Bigl\{\, \frac{|E(G)|}{|V(G)|} : |V(G)| \ge 1,\; \lay_2(G) \le k \,\Bigr\},
+  \qquad
+  \mathcal{D}_{= k} \coloneqq \Bigl\{\, \frac{|E(G)|}{|V(G)|} : |V(G)| \ge 1,\; \lay_2(G) = k \,\Bigr\}.
+\]
+Every element of $\mathcal{D}_{\le k}$ is strictly less than $2^{k - 2}$, and
+\[
+  \sup \mathcal{D}_{\le k} \;=\; \sup \mathcal{D}_{= k} \;=\; 2^{k - 2}.
+\]
+In particular, exponential dependence on $\lay_2(G)$ in~\cite[Lemma~3.16]{IKLMMNSW26} is necessary. Moreover, for triangle-free graphs and $k \ge 2$ ($m = k - 1 \ge 1$), $\sup \{|E(G)|/|V(G)| : G \text{ triangle-free}, \lays_2(G) = k\} = 2^{k-1}$ via $K_{2^{k-1}, N}$ (and for $k = 1$ the supremum is $1$ via stars $K_{1, N}$; see Section~\ref{sec:prose-only}), and $K_{2^m, 2^m}$ exhibits the exponential gap $\lays_2 = m + 1$ versus $\bfss_2 = 2^m$.
+\end{theorem}
+
+\begin{proof}
+By Theorem~\ref{thm:density-ub}(a), $2^{k-2}$ is a strict upper bound for $\mathcal{D}_{\le k}$ (hence for $\mathcal{D}_{= k}$). For any $\varepsilon > 0$, choose an integer $N \ge 2^{k-2}$ with $4^{k-2} / (2^{k-2} + N) < \varepsilon$. By Lemma~\ref{lem:kab}(b), $G = K_{2^{k-2}, N}$ satisfies $\lay_2(G) = k$, so
+\[
+  \frac{|E(G)|}{|V(G)|} = \frac{2^{k-2} N}{2^{k-2} + N} = 2^{k-2} - \frac{4^{k-2}}{2^{k-2} + N} > 2^{k-2} - \varepsilon
+\]
+lies in $\mathcal{D}_{= k} \subseteq \mathcal{D}_{\le k}$. Hence $2^{k-2}$ is the least upper bound (supremum) of both sets. The triangle-free and exponential-gap statements follow identically from Theorem~\ref{thm:density-ub}(c) and Lemma~\ref{lem:kab}(b)--(c).
+\end{proof}
+
+% =====================================================================
+\section{Exact \texorpdfstring{$n$}{n}-Vertex Maximum of \texorpdfstring{$\bfss_1$}{bfs*\_1} and Unbounded Non-Heredity}\label{sec:extremal}
+% =====================================================================
+
+We conclude our mathematical results by tightening the $n$-vertex row of~\cite[Table~2]{IKLMMNSW26} from $\Omega(\log n)$ to the exact value $\lfloor(n - 1)/2\rfloor$, and recording three explicit families contrasting with the monotonicity/heredity of $\lay_\ell$ ($\ell \ge 2$) and $\lays_\ell$ (\cite[Lemmas~2.9 and~2.11]{IKLMMNSW26}; formalized in \texttt{IteratedLayering\allowbreak DensityAndExtremal.lean}).
+
+\begin{theorem}[Exact $n$-vertex maximum of $\bfss_1$]\label{thm:main5}
+For every integer $n \ge 1$ and every $n$-vertex graph $G$,
+\[
+  \bfss_1(G) \le \Bigl\lfloor \frac{n - 1}{2} \Bigr\rfloor,
+\]
+and this bound is attained for every $n \ge 1$ by the split-cocktail graph $K_{2^{(b)}, 1^{(a)}}$ with $(b, a) = (m, 0)$ when $n = 2m$ and $(b, a) = (m, 1)$ when $n = 2m + 1$.
+\end{theorem}
+
+\begin{proof}
+We prove $\bfss_1(G[S]) \le \lfloor(|S| - 1)/2\rfloor$ by strong induction on $n = |S|$ (with $\lfloor -1/2 \rfloor$ read as $0$ for $n = 0$ via natural-number division $(n - 1) / 2$). If $S = \emptyset$ or $G[S]$ is a clique, $\bfss_1 = 0$. If $G[S]$ is disconnected, every component $C$ has $|C| < n$, so $\bfss_1(G[C]) \le \lfloor(|C| - 1)/2\rfloor \le \lfloor(n - 1)/2\rfloor$. If $G[S]$ is connected and non-complete, then $n \ge 3$ and there exists a pair of distinct non-adjacent vertices $u, w \in S$. Take the BFS layering $\lambda_u$ of $G[S]$ rooted at $u$. Then $\lambda_u(u) = 0$, $\lambda_u(w) \ge 2$, and since $G[S]$ is connected there exists at least one vertex $z \in S$ with $\lambda_u(z) = 1$. Hence at least three distinct layers ($0$, $1$, and $\lambda_u(w)$) are nonempty, so \emph{every} single layer $L_i$ misses at least two vertices of $S$, giving $|L_i| \le n - 2$. In particular $\lambda_u$ is proper, and by induction
+\[
+  \bfss_1(G[S]) \le 1 + \max_{i \ge 0} \Bigl\lfloor \frac{|L_i| - 1}{2} \Bigr\rfloor
+  \le 1 + \Bigl\lfloor \frac{n - 3}{2} \Bigr\rfloor
+  = \Bigl\lfloor \frac{n - 1}{2} \Bigr\rfloor.
+\]
+For tightness, Lemma~\ref{lem:splitcocktail}(a) gives $\bfss_1(K_{2^{(m)}, 1}) = m = \lfloor(2m)/2\rfloor$ for $n = 2m + 1$ ($m \ge 0$, noting $K_1$ at $m = 0$) and $\bfss_1(K_{2^{(m)}}) = m - 1 = \lfloor(2m - 1)/2\rfloor$ for $n = 2m$ ($m \ge 1$).
+\end{proof}
+
+\begin{proposition}[Unbounded single-vertex non-heredity for $\bfss_1$, $\bfss_2$, and $\bfs_1$]\label{prop:nonhered}
+In contrast to the subgraph-monotonicity of $\lay_\ell$ ($\ell \ge 2$, \cite[Lemma~2.9]{IKLMMNSW26}) and heredity of $\lays_\ell$ (\cite[Lemma~2.11]{IKLMMNSW26}), adding a single vertex $v$ can decrease $\bfss_1$, $\bfss_2$, and $\bfs_1$ by arbitrarily large amounts:
+\begin{enumerate}[label=(\alph*),leftmargin=2em,itemsep=1pt]
+  \item For every $m \ge 1$, let $G_m^{(1)} = K_{2^{(m)}, 1} + v$, where $v$ is adjacent to $\{u_{1,0}, \dots, u_{m,0}, w_1\}$. Then $\bfss_1(G_m^{(1)}) = 1$ while $\bfss_1(G_m^{(1)} - v) = m$.
+  \item For every $k \ge 1$, let $G_k^{(2)} = P_3[K_k] + v$, where $v$ is adjacent precisely to the first part $A$. Then $\bfss_2(G_k^{(2)}) = 1$ while $\bfss_2(G_k^{(2)} - v) = k$.
+  \item For all $a, b \ge 1$, let $G_{a,b}^{(3)} = K_{a+b} + v$, where $v$ is adjacent to $a$ vertices of $K_{a+b}$ and non-adjacent to the remaining $b$ vertices. Then $\bfs_1(G_{a,b}^{(3)}) = 1 + \max(a, b)$ while $\bfs_1(G_{a,b}^{(3)} - v) = a + b$. (At $a = b = m$, this drops from $2m$ to $m + 1$.)
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+All three graphs are connected and non-complete, giving the trivial lower bounds $\ge 1$ in~(a) and~(b).
+\begin{itemize}[leftmargin=1.8em,itemsep=1pt]
+  \item For~(a), BFS from $v$ gives $L_0 = \{v\} \cong K_1$, $L_1 = \{u_{1,0}, \dots, u_{m,0}, w_1\} \cong K_{m+1}$, and $L_2 = \{u_{1,1}, \dots, u_{m,1}\} \cong K_m$ (every $u_{j,1}$ is adjacent to $w_1 \in L_1$). All layers are cliques, so $\bfss_1(G_m^{(1)}) = 1$, while $G_m^{(1)} - v = K_{2^{(m)}, 1}$ has $\bfss_1 = m$ by Lemma~\ref{lem:splitcocktail}(a).
+  \item For~(b), BFS from $v$ gives $L_0 = \{v\}$, $L_1 = A$, $L_2 = B$, $L_3 = C$. All nonempty $2$-layer windows are cliques ($W_0 = \{v\} \cup A \cong K_{k+1}$, $W_1 = A \cup B \cong K_{2k}$, $W_2 = B \cup C \cong K_{2k}$, $W_3 = C \cong K_k$), so $\bfss_2(G_k^{(2)}) = 1$, while $G_k^{(2)} - v = P_3[K_k]$ has $\bfss_2 = k$ by Lemma~\ref{lem:p3blowup}(a).
+  \item For~(c), induct on $p + q$ over all induced subgraphs $G_{p,q}^{(3)} = K_{p+q} + v$ with $p, q \ge 1$ ($v$ adjacent to $A$ of size $p$, non-adjacent to $B$ of size $q$). BFS from $v$ gives $L_0 = \{v\}$ ($K_1$), $L_1 = A$ ($K_p$), $L_2 = B$ ($K_q$), proving $\bfs_1(G_{p,q}^{(3)}) \le 1 + \max(p, q)$. For the lower bound, inspect every legal first move on $G_{p,q}^{(3)}$:
+  \begin{itemize}[leftmargin=1.2em,itemsep=0pt]
+    \item Deleting $v$ leaves $K_{p+q}$: $1 + (p + q) \ge 1 + \max(p, q) + 1 > 1 + \max(p, q)$.
+    \item Deleting $u \in A$: if $p = 1$, leaves $K_q \sqcup K_1$, giving $1 + q = 1 + \max(1, q)$; if $p \ge 2$, leaves $G_{p-1, q}^{(3)}$, giving $1 + (1 + \max(p-1, q)) \ge 1 + \max(p, q)$.
+    \item Deleting $w \in B$: if $q = 1$, leaves $K_{p+1}$, giving $1 + (p + 1) > 1 + \max(p, 1)$; if $q \ge 2$, leaves $G_{p, q-1}^{(3)}$, giving $1 + (1 + \max(p, q-1)) \ge 1 + \max(p, q)$.
+    \item BFS from $v$: $L_1 = K_p$, $L_2 = K_q$, giving $1 + \max(p, q)$.
+    \item BFS from $u \in A$: $u$ is universal, so $L_1 = V \setminus \{u\}$, reducing to deleting $u$.
+    \item BFS from $w \in B$: $L_0 = \{w\}$, $L_1 = (A \cup B) \setminus \{w\} \cong K_{p+q-1}$, $L_2 = \{v\}$, giving $1 + (p + q - 1) = p + q \ge 1 + \max(p, q)$ (since $p, q \ge 1$).
+  \end{itemize}
+  Hence $\bfs_1(G_{a,b}^{(3)}) = 1 + \max(a, b)$, while $G_{a,b}^{(3)} - v = K_{a+b}$ has $\bfs_1 = a + b$. \qedhere
+\end{itemize}
+\end{proof}
+
+% =====================================================================
+\section{Formal Verification, Prose-Only Items, and Open Boundaries}\label{sec:verify}
+% =====================================================================
+
+\subsection{Lean~4.36.0 + Mathlib4 Architecture and Dual-Tier Audit}
+
+Our standalone repository, hosted at \url{https://github.com/kpcpark/iterated-layerings-bfs}, builds in Lean~4.36.0 against pinned Mathlib4 \texttt{v4.36.0} (full commit hash \texttt{fc4f59e5\allowbreak 77feb1a4\allowbreak 956671bc\allowbreak 04ac18aa\allowbreak af8cd842}). It comprises $9$ strictly acyclic modules ($10{,}866$ lines) re-exported by the $17$-line thin barrel \texttt{IteratedLayerings.lean} ($10{,}883$ total lines), summarized in Table~\ref{tab:modules}.
+
+\begin{table}[ht]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}clrrll@{}}
+\toprule
+\# & Module (\texttt{IteratedLayerings/}) & Lines & Thms & Deps & Scope \\
+\midrule
+0 & \texttt{IteratedLayeringStatement.lean} & 522 & 0 & \emph{Mathlib} & Proof-free spec (7 \texttt{Prop}s) \\
+1 & \texttt{IteratedLayeringDefs.lean} & 1{,}358 & 77 & M0 & \texttt{ParamLeInd}, \texttt{paramVal}, Lem.~\ref{lem:forest} \\
+2 & \texttt{IteratedLayeringHubEngine.lean} & 817 & 34 & M1 & \texttt{hubBlock}, Lem.~\ref{lem:potential}, Thm.~\ref{thm:hub} \\
+3 & \texttt{IteratedLayeringThresholds.lean} & 1{,}172 & 22 & M1 & Lem.~\ref{lem:thresholds}, \texttt{splitCocktail}, \texttt{p3Blowup} \\
+4 & \texttt{IteratedLayeringSeparation.lean} & 1{,}780 & 57 & M2, M3 & \texttt{subdivBip}, \texttt{sepGraph}, Thms.~\ref{thm:main1}--\ref{thm:main2} \\
+5 & \texttt{IteratedLayeringPlanarWitnesses.lean} & 989 & 41 & M3 & $\Z^2$ planar checker, $T_3$, $\mathrm{Kleetope}(\mathrm{oct})$ \\
+6 & \texttt{IteratedLayeringOddMinors.lean} & 2{,}085 & 46 & M4, M5 & \cite{KWY26} lift, $\tw$, $T_k$, Thm.~\ref{thm:main3} \\
+7 & \texttt{IteratedLayeringDensityAndExtremal.lean} & 1{,}902 & 34 & M3 & Thms.~\ref{thm:density-ub}--\ref{thm:main5}, Prop.~\ref{prop:nonhered} \\
+8 & \texttt{Master.lean} & 241 & 11 & M6, M7 & \texttt{iteratedLayeringMaster\_proved} \\
+\midrule
+& \textbf{Total (9 acyclic modules)} & \textbf{10{,}866} & \textbf{322} & \emph{DAG} & \texttt{0 sorry}, standard axioms only \\
+\bottomrule
+\end{tabular}
+\caption{Standalone Lean~4.36.0 module DAG (plus $17$-line thin barrel \texttt{IteratedLayerings.lean}). All modules build serially with zero \texttt{sorry}, zero custom axioms, zero \texttt{native\_decide}, and zero non-module-system warnings.}
+\label{tab:modules}
+\end{table}
+
+\begin{itemize}[leftmargin=1.8em,itemsep=2pt]
+  \item \textbf{Human-auditable specification (\texttt{IteratedLayering\allowbreak Statement.lean}, 522 lines):} Contains only $11$ Mathlib imports (zero local proof imports) and zero proof tokens (\texttt{theorem}, \texttt{lemma}, \texttt{example}, \texttt{by}, \texttt{sorry}, \texttt{admit}, \texttt{axiom}, \texttt{native\_decide}, \texttt{unsafe}). Mapped line-by-line to~\cite{IKLMMNSW26} alongside a three-column boundary table in \texttt{REVIEW\_GUIDE.md}.
+  \item \textbf{Named extremal family identities (\texttt{named\_family\_\allowbreak identities}):} Because the specifications in \texttt{IteratedLayering\allowbreak Statement.lean} use existential witness quantifiers ($\exists\, G, \dots$) to avoid importing construction modules, \texttt{Master.lean} additionally exports \texttt{named\_family\_\allowbreak identities}, bundling the direct graph-level equalities for $K_{2^{k-2}, N}$, $K_{2^m, N}$, $K_{a,b}$, and $K_{2^{(b)}, 1^{(a)}}$.
+  \item \textbf{Dual-tier fail-closed audit (\texttt{scripts/check\_axioms.lean}):}
+  \begin{enumerate}[label=(\roman*),leftmargin=1.6em,itemsep=1pt]
+    \item \emph{Compile-time specification locks:} checks definitional equality between \texttt{iteratedLayering\allowbreak Master\_proved} and all $7$ headline propositions in \texttt{IteratedLayering\allowbreak Statement.lean}, plus explicit universal unfolding of \texttt{named\_family\_\allowbreak identities}.
+    \item \emph{Tier~1 (choice-free computable helpers):} checks all $25$ computable definitions (including \texttt{orient2D}, \texttt{dot2D}, \texttt{onClosedSegB}, \texttt{segsIntersectB}, \texttt{incOkB}, \texttt{edgePairOkB}, \texttt{checkPlanarEdgesB}, \texttt{t3Edges}, \texttt{t3Pos}, \texttt{koEdges}, \texttt{koPos}, \texttt{koAdj}, the BFS certificate checkers, \texttt{koLevel2CertB}, \texttt{splitCocktailBfsStar}, and \texttt{sepM}/\texttt{sepR}/\texttt{sepD}) strictly inside \texttt{\{propext, Quot.sound\}} (zero \texttt{Classical.choice}), with \texttt{!Lean.isNoncomputable} and \texttt{!info.isUnsafe}.
+    \item \emph{Tier~2 (principal theorems):} checks $92$ principal theorems across all $8$ proof modules strictly inside \texttt{\{propext, Classical.choice, Quot.sound\}} with \texttt{!info.isUnsafe}.
+    \item \emph{Tier~3 (compiler-override source guard):} fails closed if any \texttt{unsafe}, \texttt{implemented\_by}, \texttt{csimp}, or \texttt{extern} attribute (or unclosed comment/string/bracket) appears in any of the $10$ exported \texttt{.lean} files.
+  \end{enumerate}
+  \item \textbf{Sequential kernel replay and exact Python suite:} GitHub Actions CI (\texttt{.github/\allowbreak workflows/\allowbreak verify.yml}) executes serial \texttt{lake build}, the independent compiler-override guard, \texttt{lake env lean scripts/\allowbreak check\_axioms.lean}, required sequential \texttt{lake env leanchecker -v} across all $9$ leaf modules, and the pure Python~3.10+ standard-library verification suite (\texttt{verify/\allowbreak run\_verify.py} and \texttt{verify/\allowbreak test\_repro.py}, zero external runtime dependencies, \texttt{10/10} exact integer/rational checks including $4{,}096$ $n=5$ checks, $600$ hub-root checks, $8$ explicit $G(k,\ell,g)$ instances up to $650$ vertices, $337$ odd-model BFS lifts covering both singleton-flip polarities $168 + 168 + 1$, $T_3$ and $\mathrm{Kleetope}(\mathrm{oct})$ embeddings, $1{,}179$ density checks, $35$ $K_{a,b}$ pairs, $36$ split-cocktail graphs, $300$ random $n \in \{6..9\}$ graphs, and $28$ $K_{a+b}+v$ instances; \texttt{max\_abs\_\allowbreak error = 0}).
+\end{itemize}
+
+\subsection{Explicit Prose-Only Consequences}\label{sec:prose-only}
+
+To delineate machine-verified statements sharply from standard prose deductions, the following four statements are recorded in prose rather than via separate Lean~4 predicates:
+\begin{enumerate}[leftmargin=1.8em,itemsep=1pt]
+  \item \textbf{Wagner's theorem (1937)~\cite{Wagner37}:} Lean formally verifies $\neg\text{HasCliqueModel}\;G\;5 \implies \bfss_1(G) \le 3 \land \bfs_1(G) \le 4$. Applying this to all planar graphs uses the classical inclusion $\text{planar} \subseteq K_5\text{-minor-free}$ in prose. Both planar lower-bound witnesses ($T_3$ and $\mathrm{Kleetope}(\mathrm{oct})$) \emph{are} formally verified as straight-line planar on $\Z^2$ inside Lean.
+  \item \textbf{Pathwidth upper bound (Corollary~\ref{cor:pw}):} There is no separate pathwidth predicate in \texttt{IteratedLayering\allowbreak Statement.lean}; $\bfss_1(G) \le k$ for $\pw(G) \le k$ follows in prose from $\tw(G) \le \pw(G)$ (tight for $k = 0, 1, 2$ via $K_1, P_3, T_2$).
+  \item \textbf{Chordal/interval status of $P_3[K_k]$:} Assigning intervals $[0,1]$ to $A$, $[1,2]$ to $B$, and $[2,3]$ to $C$ immediately realizes $P_3[K_k]$ as a chordal interval graph; Lean directly proves $\lays_2(P_3[K_k]) = 1$ and $\bfss_2(P_3[K_k]) = k$.
+  \item \textbf{Triangle-free $\lays_2$ density supremum at $k = 1$ ($m = 0$):} Lean proves $|E(G)| < 2^{k-1}|V(G)|$ for all $k \ge 1$ and matches it via $K_{2^m, N}$ for all $m \ge 1$ ($k \ge 2$). The base case $k = 1$ (supremum $1$) is matched immediately in prose by the stars $K_{1, N}$ ($|E|/|V| = N/(N+1) \to 1$, $\lays_2(K_{1,N}) = 1$ for $N \ge 2$).
+\end{enumerate}
+
+\subsection{Preserved Open Boundaries}\label{sec:open}
+
+The following questions remain open and are not claimed resolved by this work:
+\begin{enumerate}[leftmargin=1.8em,itemsep=1pt]
+  \item \emph{Sharp threshold at $\lay_2(G) = 3$:} We prove $\lay_2 \le 2 \implies \bfs_2 = \lay_2$ and unbounded $\bfs_2$ at $\lay_2 \le 4$; whether $\lay_2(G) = 3$ bounds $\bfs_2(G)$ remains open (as do triangle-free $\lays_2(G) = 2$ and the minimum constant $\lay_\ell$ separating $\bfs_\ell$ for $\ell \ge 3$).
+  \item \emph{Exponential edge density for $\bfs_2(G)$:} The open question after~\cite[Lemma~3.16]{IKLMMNSW26} concerns $\lay_2(G)$ (completely settled by Theorem~\ref{thm:main4}); whether exponential dependence on $\bfs_2(G)$ is also necessary remains open.
+  \item \emph{Optimal asymptotic growth rate:} Our recursive construction $G(k, \ell, g)$ gives $\bfss_1, \bfss_2 = \Omega(\log n / \log\log n)$ at fixed $\chi = 3$ or $\lay_2 \le 4$; the optimal growth rate in $n = |V(G)|$ remains open.
+  \item \emph{Pathwidth $k \ge 3$:} The exact maximum of $\bfss_1(G)$ for graphs of pathwidth $k \ge 3$ (lowered here from $k + 1$ to $k$, tight for $k \le 2$) remains open.
+  \item \emph{Other independent problems in~\cite{IKLMMNSW26}:} Conjecture~4.5 ($\itw^* \le \lfloor\Delta/2\rfloor + 1$ for $\Delta \ge 5$), planar $\ipw \in \{6, 7\}$, the constant $3/2$ in Corollary~3.3, odd-width tightness of Lemma~7.2, and exact $n$-vertex leading constants for $\lays_2$ and $\bfss_2$.
+  \item \emph{Monotonicity of $\bfs_\ell$ in $\ell$ (separate natural question):} Contrasting with~\cite[Lemma~2.10]{IKLMMNSW26} ($\lay_1 \le \lay_2 \le \dots$) and~\cite[Corollary~2.12]{IKLMMNSW26} ($\lays_1 \le \lays_2 \le \dots$), whether $\bfs_1(G) \le \bfs_2(G) \le \dots$ holds for every finite graph $G$ is a natural open question not included among the printed open questions of~\cite{IKLMMNSW26}.
+\end{enumerate}
+
+\subsection{AI-Assistance and Methodology Disclosure}\label{sec:ai}
+
+In the spirit of full scientific transparency: proof exploration, exact integer/rational verification coding in Python, Lean~4.36.0 + Mathlib4 formalization, and manuscript drafting were predominantly AI-assisted using Google Antigravity under the author's direction. The human author directed problem selection, soundness constraints (including proof-free specification isolation and choice-free certificate checking), line-by-line specification auditing against the rendered PDF of~\cite{IKLMMNSW26}, prior-art attribution (especially~\cite{KWY26}), and honest open-boundary preservation. While the Lean~4.36.0 kernel guarantees the logical validity of every formalized derivation, confirming that the formal definitions in \texttt{IteratedLayering\allowbreak Statement.lean} match the intended semantics of~\cite{IKLMMNSW26} remains a matter for human review.
+
+% =====================================================================
+\appendix
+\section{Explicit \texorpdfstring{$\Z^2$}{Z\^{}2} Straight-Line Planar Embeddings}\label{app:coords}
+% =====================================================================
+
+We record the exact integer coordinates and edge lists verified in the planar witness module \texttt{IteratedLayering\allowbreak PlanarWitnesses.lean} (\texttt{t3Pos}, \texttt{t3Edges}, \texttt{koPos}, \texttt{koEdges}).
+
+\paragraph{1. The treewidth-$3$ planar witness $T_3$ ($27$ vertices, $60$ edges).}
+Hub triangle $\{0, 1, 2\}$ with coordinates $0 \mapsto (0, 100)$, $1 \mapsto (-100, -100)$, $2 \mapsto (100, -100)$. For each apex $a \in \{0, 1, 2\}$, attach a private copy of $T_2$ on $8$ vertices $\{s, s+1, \dots, s+7\}$ ($s = 3, 11, 19$) with internal edges
+\[
+  (s, s{+}1),\; (s, s{+}2),\; (s, s{+}3),\; (s, s{+}4),\; (s{+}1, s{+}5),\; (s{+}1, s{+}6),\; (s{+}1, s{+}7),
+\]
+\[
+  (s{+}2, s{+}3),\; (s{+}3, s{+}4),\; (s{+}5, s{+}6),\; (s{+}6, s{+}7),
+\]
+plus all $8$ cone edges from $a$ to $\{s, \dots, s+7\}$ ($3 + 3 \cdot (8 + 11) = 60$ edges total). Coordinates lie on convex parabolic arcs outside the hub triangle:
+\begin{align*}
+  3\text{--}10:\;\; & (-1,121),\; (1,121),\; (-4,136),\; (-3,129),\; (-2,124),\; (2,124),\; (3,129),\; (4,136), \\
+  11\text{--}18:\;\; & (-121,-101),\; (-121,-99),\; (-136,-104),\; (-129,-103), \\
+                     & (-124,-102),\; (-124,-98),\; (-129,-97),\; (-136,-96), \\
+  19\text{--}26:\;\; & (121,-101),\; (121,-99),\; (136,-104),\; (129,-103), \\
+                     & (124,-102),\; (124,-98),\; (129,-97),\; (136,-96).
+\end{align*}
+
+\paragraph{2. The octahedral Kleetope $\mathrm{Kleetope}(\mathrm{oct})$ ($14$ vertices, $36$ edges).}
+The octahedron on $\{0, 1, 2, 3, 4, 5\}$ has all edges except antipodal pairs $\{0, 1\}$, $\{2, 3\}$, $\{4, 5\}$ ($12$ edges). The $8$ face vertices $6, \dots, 13$ are adjacent to the following $8$ triangular faces ($8 \cdot 3 = 24$ edges, $36$ total):
+\[
+  6:\{0,2,4\},\;\; 7:\{0,2,5\},\;\; 8:\{0,3,4\},\;\; 9:\{0,3,5\},
+\]
+\[
+  10:\{1,2,4\},\;\; 11:\{1,2,5\},\;\; 12:\{1,3,4\},\;\; 13:\{1,3,5\}.
+\]
+The straight-line integer embedding places vertex $6$ outside the outer face $\{0, 2, 4\}$ and the other seven face vertices at interior integer centroids:
+\begin{align*}
+  0\text{--}6:\;\;  & (0,0),\; (90,30),\; (144,0),\; (54,30),\; (72,72),\; (72,12),\; (72,144), \\
+  7\text{--}13:\;\; & (72,4),\; (42,34),\; (42,14),\; (102,34),\; (102,14),\; (72,44),\; (72,24).
+\end{align*}
+
+\begin{thebibliography}{99}
+
+\bibitem{Baker94}
+B.~S. Baker,
+\emph{Approximation algorithms for NP-complete problems on planar graphs},
+J. ACM \textbf{41} (1994), no.~1, 153--180.
+
+\bibitem{Bose22}
+P.~Bose, V.~Dujmovi\'c, M.~Javarsineh, and P.~Morin,
+\emph{Asymptotically optimal vertex ranking of planar graphs},
+Discrete Math. Theor. Comput. Sci. \textbf{24} (2022) (see also layered vs.\ row treewidth discussion cited in~\cite{IKLMMNSW26}).
+
+\bibitem{Diestel17}
+R.~Diestel,
+\emph{Graph Theory}, 5th ed., Graduate Texts in Mathematics, vol.~173, Springer, 2017.
+
+\bibitem{DMW17}
+V.~Dujmovi\'c, P.~Morin, and D.~R. Wood,
+\emph{Layered separators in minor-closed graph classes with applications},
+J. Combin. Theory Ser. B \textbf{127} (2017), 111--147.
+
+\bibitem{IKLMMNSW26}
+F.~Illingworth, N.~Karol, C.-H.~Liu, P.~Micek, B.~Mohar, S.~Norin, R.~Steiner, and D.~R. Wood,
+\emph{Iterated treewidth},
+arXiv:2612.04784v1, submitted 3 December 2026, \texttt{DOI: 10.48550/arXiv.2612.04784}.
+
+\bibitem{IW25}
+F.~Illingworth and D.~R. Wood,
+\emph{Dominating $K_t$-models},
+J. Graph Theory (2025), as cited in~\cite{IKLMMNSW26}.
+
+\bibitem{KWY26}
+K.~Kawarabayashi, D.~R. Wood, and C.-Y. Yip,
+\emph{Independence number and odd dominating models},
+arXiv:2611.11205v2, November 2026.
+
+\bibitem{KPR93}
+P.~Klein, S.~A. Plotkin, and S.~Rao,
+\emph{Excluded minors, network decomposition, and multicommodity flow},
+Proc.\ 25th Annual ACM Symposium on Theory of Computing (STOC 1993), 682--690.
+
+\bibitem{KSSW25}
+D.~K\"uhn, L.~Sauermann, R.~Steiner, and Y.~Wigderson,
+\emph{Disproof of the odd Hadwiger conjecture},
+2025, as cited in~\cite{IKLMMNSW26}.
+
+\bibitem{Shahrokhi13}
+F.~Shahrokhi,
+\emph{New representation results for planar graphs},
+Proc.\ 29th European Workshop on Computational Geometry (EuroCG 2013), 177--180.
+
+\bibitem{Steiner22}
+R.~Steiner,
+\emph{Asymptotic equivalence of Hadwiger's conjecture and its odd minor-variant},
+J. Combin. Theory Ser. B \textbf{155} (2022), 45--51, arXiv:2109.02302.
+
+\bibitem{Wagner37}
+K.~Wagner,
+\emph{\"Uber eine Eigenschaft der ebenen Komplexe},
+Math. Ann. \textbf{114} (1937), 570--590.
+
+\bibitem{Wagner64}
+K.~Wagner,
+\emph{Beweis einer Abschw\"achung der Hadwiger-Vermutung},
+Math. Ann. \textbf{153} (1964), 139--141.
+
+\end{thebibliography}
+
+\end{document}

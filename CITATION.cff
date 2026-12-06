@@ -1,0 +1,119 @@
+cff-version: 1.2.0
+message: "If you use this Lean 4 formalization, proof-free specification, exact Python verifier, or manuscript, please cite it using these metadata."
+type: software
+title: "Exact Separations, Odd-Minor Maxima, and Edge-Density Thresholds for Iterated Layerings and Iterated BFS"
+version: "1.0.0"
+date-released: "2026-12-07"
+authors:
+  - family-names: "Lee"
+    given-names: "Yoon-Jong"
+    affiliation: "Independent Researcher"
+    email: "kpclee22@gmail.com"
+license: MIT
+doi: "10.5281/zenodo.24901387"
+identifiers:
+  - type: doi
+    value: "10.5281/zenodo.24901387"
+    description: "Zenodo archival Version DOI (v1.0.0)"
+  - type: doi
+    value: "10.5281/zenodo.24901386"
+    description: "Zenodo Concept DOI (always resolves to latest version)"
+repository-code: "https://github.com/kpcpark/iterated-layerings-bfs"
+url: "https://doi.org/10.5281/zenodo.24901386"
+keywords:
+  - iterated treewidth
+  - iterated layering
+  - iterated BFS
+  - graph layerings
+  - odd minors
+  - red-dominating clique models
+  - extremal graph density
+  - straight-line planarity
+  - Lean 4
+  - Mathlib4
+references:
+  - type: article
+    title: "Iterated Treewidth"
+    authors:
+      - family-names: "Illingworth"
+        given-names: "Freddie"
+      - family-names: "Karol"
+        given-names: "Nikolai"
+      - family-names: "Liu"
+        given-names: "Chun-Hung"
+      - family-names: "Micek"
+        given-names: "Piotr"
+      - family-names: "Mohar"
+        given-names: "Bojan"
+      - family-names: "Norin"
+        given-names: "Sergey"
+      - family-names: "Steiner"
+        given-names: "Raphael"
+      - family-names: "Wood"
+        given-names: "David R."
+    year: 2026
+    doi: "10.48550/arXiv.2612.04784"
+    identifiers:
+      - type: other
+        value: "arXiv:2612.04784v1"
+    url: "https://arxiv.org/abs/2612.04784"
+  - type: article
+    title: "Independence number and odd dominating models"
+    authors:
+      - family-names: "Kawarabayashi"
+        given-names: "Ken-ichi"
+      - family-names: "Wood"
+        given-names: "David R."
+      - family-names: "Yip"
+        given-names: "Chun-Ying"
+    year: 2026
+    doi: "10.48550/arXiv.2611.11205"
+    identifiers:
+      - type: other
+        value: "arXiv:2611.11205v2"
+    url: "https://arxiv.org/abs/2611.11205"
+  - type: article
+    title: "Asymptotic equivalence of Hadwiger's conjecture and its odd minor-variant"
+    authors:
+      - family-names: "Steiner"
+        given-names: "Raphael"
+    journal: "Journal of Combinatorial Theory, Series B"
+    volume: 155
+    start: 45
+    end: 51
+    year: 2022
+    doi: "10.48550/arXiv.2109.02302"
+  - type: article
+    title: "Layered separators in minor-closed graph classes with applications"
+    authors:
+      - family-names: "Dujmović"
+        given-names: "Vida"
+      - family-names: "Morin"
+        given-names: "Pat"
+      - family-names: "Wood"
+        given-names: "David R."
+    journal: "Journal of Combinatorial Theory, Series B"
+    volume: 127
+    start: 111
+    end: 147
+    year: 2017
+  - type: article
+    title: "Über eine Eigenschaft der ebenen Komplexe"
+    authors:
+      - family-names: "Wagner"
+        given-names: "Klaus"
+    journal: "Mathematische Annalen"
+    volume: 114
+    start: 570
+    end: 590
+    year: 1937
+  - type: article
+    title: "Beweis einer Abschwächung der Hadwiger-Vermutung"
+    authors:
+      - family-names: "Wagner"
+        given-names: "Klaus"
+    journal: "Mathematische Annalen"
+    volume: 153
+    start: 139
+    end: 141
+    year: 1964
